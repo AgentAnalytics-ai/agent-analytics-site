@@ -22,8 +22,8 @@ export function MockDashboardPanel({
     <div
       className={
         dense
-          ? 'relative overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-[0_16px_40px_-14px_rgba(15,23,42,0.12)] ring-1 ring-slate-900/[0.04] dark:bg-neutral-950 dark:border-neutral-700 dark:text-neutral-100 dark:ring-white/[0.06]'
-          : 'relative overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-[0_24px_48px_-14px_rgba(15,23,42,0.1)] ring-1 ring-slate-900/[0.04] dark:bg-neutral-950 dark:border-neutral-700 dark:text-neutral-100 dark:ring-white/[0.06]'
+          ? 'relative w-full max-w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-[0_16px_40px_-14px_rgba(15,23,42,0.12)] ring-1 ring-slate-900/[0.04] dark:bg-neutral-950 dark:border-neutral-700 dark:text-neutral-100 dark:ring-white/[0.06]'
+          : 'relative w-full max-w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-[0_24px_48px_-14px_rgba(15,23,42,0.1)] ring-1 ring-slate-900/[0.04] dark:bg-neutral-950 dark:border-neutral-700 dark:text-neutral-100 dark:ring-white/[0.06]'
       }
     >
       <header
@@ -43,7 +43,7 @@ export function MockDashboardPanel({
               }
             >
               <Image
-                src="/images/agent-analytics-logo.png"
+                src="/images/aa-logo-full.png"
                 alt=""
                 role="presentation"
                 width={200}

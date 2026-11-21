@@ -5,8 +5,14 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { clsx } from 'clsx';
 
+const LOGO_SRC = {
+  full: '/images/aa-logo-full.png',
+  symbol: '/images/aa-favicon-a.png',
+  wordmark: '/images/aa-wordmark.png',
+} as const;
+
 interface LogoProps {
-  variant?: 'full' | 'symbol' | 'footer' | 'blog' | 'watermark' | '404';
+  variant?: 'full' | 'symbol' | 'wordmark' | 'footer' | 'blog' | 'watermark' | '404';
   size?:
     | 'sm'
     | 'md'
@@ -20,7 +26,15 @@ interface LogoProps {
   className?: string;
   href?: string;
   showLink?: boolean;
-  withDarkBackground?: boolean; // New prop
+  withDarkBackground?: boolean;
+}
+
+function resolveSrc(
+  variant: NonNullable<LogoProps['variant']>
+): (typeof LOGO_SRC)[keyof typeof LOGO_SRC] {
+  if (variant === 'symbol' || variant === 'watermark') return LOGO_SRC.symbol;
+  if (variant === 'wordmark') return LOGO_SRC.wordmark;
+  return LOGO_SRC.full;
 }
 
 export function Logo({
@@ -29,7 +43,7 @@ export function Logo({
   className,
   href = '/',
   showLink = true,
-  withDarkBackground = false, // Default to false for backward compatibility
+  withDarkBackground = false,
 }: LogoProps) {
   const sizeClasses = {
     sm: 'h-12',
@@ -43,31 +57,22 @@ export function Logo({
     '404': 'h-40',
   };
 
+  const src = resolveSrc(variant);
+  const isSymbol = src === LOGO_SRC.symbol;
+
   const logoContent = (
     <div className={clsx('relative', sizeClasses[size], className)}>
-      {variant === 'full' ? (
-        <Image
-          src="/images/agent-analytics-logo.png"
-          alt="Agent Analytics"
-          width={300}
-          height={96}
-          className="h-full w-auto object-contain"
-          priority
-        />
-      ) : (
-        <Image
-          src="/images/Agent Analytics Official Logo.png"
-          alt="Agent Analytics"
-          width={96}
-          height={96}
-          className="h-full w-auto object-contain"
-          priority
-        />
-      )}
+      <Image
+        src={src}
+        alt="Agent Analytics"
+        width={isSymbol ? 96 : 300}
+        height={isSymbol ? 96 : 96}
+        className="h-full w-auto object-contain"
+        priority
+      />
     </div>
   );
 
-  // Brand navy plate (matches site primary mark)—only around the logo when requested
   const wrappedContent = withDarkBackground ? (
     <div className="rounded-lg bg-[#101c37] px-3 py-2 shadow-lg ring-1 ring-white/10">
       {logoContent}
@@ -81,7 +86,7 @@ export function Logo({
   }
 
   return (
-    <Link href={href} className="inline-block hover:opacity-90 transition-opacity duration-200">
+    <Link href={href} className="inline-block transition-opacity duration-200 hover:opacity-90">
       {wrappedContent}
     </Link>
   );

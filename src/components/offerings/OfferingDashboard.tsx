@@ -36,7 +36,7 @@ export function OfferingDashboard({ offering }: { offering: Offering }) {
               href="/client-offerings-2026.html"
               className="inline-flex items-center gap-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
             >
-              Client overview
+              One-page overview
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </p>
@@ -83,7 +83,7 @@ export function OfferingDashboard({ offering }: { offering: Offering }) {
                 ))}
               </ol>
               <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-                Delivery checklist
+                Included when we ship this
               </h3>
               <ul className="space-y-2.5">
                 {offering.included.map((line) => (
@@ -103,7 +103,7 @@ export function OfferingDashboard({ offering }: { offering: Offering }) {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 px-8 py-4 text-center font-semibold text-white shadow-lg transition-all hover:from-sky-600 hover:to-blue-700"
                 >
-                  Book this track
+                  Book a conversation
                   <ArrowUpRight className="ml-2 h-4 w-4" aria-hidden />
                 </a>
                 <Link

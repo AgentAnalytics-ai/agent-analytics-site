@@ -48,11 +48,11 @@ export default function ServicesPage() {
               transition={enterTransition(0.12)}
               className="mx-auto mt-6 max-w-xl text-sm text-neutral-600 dark:text-neutral-400 sm:text-base"
             >
-              Six tracks—from strategy to rollout. Outcomes visible;{' '}
+              Six ways we help—from strategy through launch. Full build previews and specifics live under{' '}
               <a href="/offerings" className="font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400">
-                packaged builds
-              </a>{' '}
-              stay on Offerings.
+                Offerings
+              </a>
+              .
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 14 }}

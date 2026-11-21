@@ -171,7 +171,7 @@ function ServiceDashboardCard({ service, index }: { service: ConsultingService; 
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-slate-600 outline-none marker:content-none dark:text-neutral-400 [&::-webkit-details-marker]:hidden">
               <span className="inline-flex items-center gap-1.5">
                 <Bot className="size-3.5 shrink-0 text-slate-400 dark:text-neutral-500" aria-hidden />
-                Expert assists
+                Draft & review support
               </span>
               <span className="whitespace-nowrap text-[10px] font-normal normal-case text-sky-600 group-open:hidden dark:text-sky-400">
                 +

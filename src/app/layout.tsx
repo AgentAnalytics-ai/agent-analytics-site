@@ -5,7 +5,7 @@ import { Navigation } from '@/components/layout/Navigation';
 import { Footer } from '@/components/layout/Footer';
 import { ScrollZoomIntoHeader } from '@/components/layout/ScrollZoomIntoHeader';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
-import Script from 'next/script';
+import { OrganizationJsonLd } from '@/components/seo/JsonLd';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -21,30 +21,44 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'Agent Analytics - AI-Powered Problem Solving',
+  metadataBase: new URL('https://agentanalytics.com'),
+  title: {
+    default: 'Agent Analytics — AI-Powered Software & Strategy',
+    template: '%s | Agent Analytics',
+  },
   description:
-    'We help leaders solve hard problems using AI, product thinking, and real strategy.',
-  keywords: ['AI', 'problem solving', 'strategy', 'consulting', 'analytics'],
+    'We help leaders solve hard problems using AI, product thinking, and real strategy. Websites, GTM systems, landing systems, and client portals that actually run.',
+  keywords: [
+    'AI consulting',
+    'AI software',
+    'agent analytics',
+    'GTM engine',
+    'client portal',
+    'landing pages',
+    'Oklahoma City AI',
+  ],
   authors: [{ name: 'Agent Analytics' }],
   creator: 'Agent Analytics',
   publisher: 'Agent Analytics',
+  alternates: {
+    canonical: '/',
+  },
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
-  metadataBase: new URL('https://agentanalytics.com'),
   openGraph: {
-    title: 'Agent Analytics - AI-Powered Problem Solving',
+    title: 'Agent Analytics — AI-Powered Software & Strategy',
     description:
       'We help leaders solve hard problems using AI, product thinking, and real strategy.',
     url: 'https://agentanalytics.com',
     siteName: 'Agent Analytics',
     images: [
       {
-        url: '/images/Agent Analytics Official Logo.png',
-        width: 1200,
-        height: 630,
+        url: '/images/aa-logo-full.png',
+        width: 941,
+        height: 390,
         alt: 'Agent Analytics',
       },
     ],
@@ -53,10 +67,14 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Agent Analytics - AI-Powered Problem Solving',
+    title: 'Agent Analytics — AI-Powered Software & Strategy',
     description:
       'We help leaders solve hard problems using AI, product thinking, and real strategy.',
-    images: ['/images/Agent Analytics Official Logo.png'],
+    images: ['/images/aa-logo-full.png'],
+  },
+  icons: {
+    icon: [{ url: '/favicon.ico' }, { url: '/icon.png', type: 'image/png' }],
+    apple: [{ url: '/apple-icon.png' }],
   },
   robots: {
     index: true,
@@ -74,7 +92,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
+  // Allow pinch-zoom (a11y + mobile SEO best practice)
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
+  ],
 };
 
 export default function RootLayout({
@@ -85,14 +107,14 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`} suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#1e293b" />
         <meta name="color-scheme" content="light dark" />
+        <OrganizationJsonLd />
       </head>
       {/* Block flow only: flex+flex-1 on main was swallowing free viewport height as empty white band above the footer. */}
       <body className={`${inter.className} antialiased`}>
         <ThemeProvider>
           <Navigation />
-          <main className="w-full pt-20 md:pt-28">
+          <main className="w-full min-w-0 overflow-x-clip pt-20 md:pt-28">
             <ScrollZoomIntoHeader>{children}</ScrollZoomIntoHeader>
           </main>
           <Footer />

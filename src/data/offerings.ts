@@ -75,7 +75,8 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
     surfaceCue: 'Public website',
     heroActionLine: 'Write blog posts, tweak pages, hit publish—without paging engineering.',
     eyebrow: 'Public · marketing',
-    tierNote: 'Speed, editable content, reporting wired in—scoped per sprint.',
+    tierNote:
+      'Speed, editable pages, measurement—prioritized sprint by sprint in the order your launch needs.',
     summary:
       'Fast, credible public site your team edits without ticketing devs.',
     prospectLine:
@@ -90,7 +91,7 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
       { name: 'Navigation', role: 'Findable structure for people + search.' },
       { name: 'Blocks', role: 'Repeated sections/forms—consistent, accessible.' },
       { name: 'Releases', role: 'No surprise go-lives.' },
-      { name: 'Assists', role: 'Optional draft + checklist help.' },
+      { name: 'Editorial support', role: 'Optional drafting and QA—your team approves customer-facing launches.' },
     ],
     youGet: [
       'A polished public site that feels like you—not a patched-together template.',
@@ -99,7 +100,7 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
       'Contact and demo forms plug into the inbox or CRM you already use.',
     ],
     included: [
-      'Speed work scoped to agreed slices',
+      'Speed work sliced to what you prioritized',
       'Link previews + basic search visibility',
       'Lead forms + light spam blocking',
       'Walkthrough so your team owns day-to-day edits',
@@ -113,7 +114,7 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
       ],
     },
     agentFeed: {
-      title: 'Optional helpers',
+      title: 'Optional drafting support',
       activities: [
         { agent: 'Draft', action: 'Starter headline ideas from your notes', time: '2m' },
         { agent: 'Review', action: 'Reminder if page title or snippet is blank', time: '1m' },
@@ -138,7 +139,7 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
       'Add products to the site, run email beside your leads, move deals—one signed-in workspace.',
     eyebrow: 'Site + signed-in workspace',
     tierNote:
-      'Site plus admin surfaces—pipeline views, mail, roles. Often phased.',
+      'Marketing site plus admin tools—pipeline views, mail, roles. Often phased as milestones—not a surprise dump.',
     summary:
       'Public site plus signed-in workspace—approvals, modeled leads, and email in one product layer.',
     prospectLine:
@@ -175,10 +176,10 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
       ],
     },
     agentFeed: {
-      title: 'Outbound · queue',
+      title: 'Follow-up drafts',
       activities: [
-        { agent: 'Tag', action: 'Suggest inbound labels', time: 'live' },
-        { agent: 'Draft', action: 'Nurture first pass—queued', time: 'queue' },
+        { agent: 'Tag', action: 'Suggest inbound labels—your taxonomy', time: 'live' },
+        { agent: 'Draft', action: 'Nurture first pass—you edit before send', time: 'queue' },
       ],
     },
     dashboardChrome: {
@@ -198,7 +199,7 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
     surfaceCue: 'Campaign landing · one URL',
     heroActionLine: 'Ship a focused landing for each push—clean CTA and measurable results.',
     eyebrow: 'Campaign launches',
-    tierNote: 'Repeatable sprint: landings + attribution—not one-offs.',
+    tierNote: 'Campaign landings plus measurement hooks—repeatable launch rhythm, not one-offs.',
     summary:
       'Fast campaign pages—previews for stakeholders, clean measurement.',
     prospectLine:
@@ -224,7 +225,7 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
       'Perf guardrails per template',
       'Baseline UX parity',
       'Embed slots for calendars/demos',
-      'Clone checklist for ops',
+      'Launch checklist your team keeps for the next push',
     ],
     prospectFeed: {
       title: 'Sponsor-ready',
@@ -235,10 +236,10 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
       ],
     },
     agentFeed: {
-      title: 'Launch QA',
+      title: 'Pre-launch review',
       activities: [
         { agent: 'Copy', action: 'Headline shells from brief', time: '1m' },
-        { agent: 'Claims', action: 'Stray wording flagged', time: 'live' },
+        { agent: 'Claims', action: 'Stray wording surfaced for humans', time: 'live' },
       ],
     },
     dashboardChrome: {
@@ -262,7 +263,7 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
     summary:
       'Customers log in: status, files, billing, threading—fewer rogue inboxes.',
     prospectLine:
-      'Operate like lightweight product—not PDF archaeology—assistants audited and overrideable.',
+      'Operate like a real customer product—not inbox archaeology—with clear trails and rollback where it matters.',
     kpis: [
       { label: 'Auth', value: 'Proper sessions' },
       { label: 'Auto', value: 'Approval-gated' },
@@ -277,28 +278,28 @@ export const OFFERINGS: Record<OfferingSlug, Offering> = {
     youGet: [
       'Branded sign-in—not another email chain for files/status.',
       'Invoices + messages + approvals in alignment for client + team.',
-      'Helpers draft/summarize; humans send.',
+      'Suggested drafts stay in review until your humans send.',
       'Only integrations you consciously open.',
     ],
     included: [
       'Auth threat model surfaced early',
       'Public-form abuse resistance where needed',
-      'Support trail (“what ran?”)',
+      'Support trail so you always know “what ran?”',
       'Adoption-oriented hand-off',
     ],
     prospectFeed: {
       title: 'Client-visible',
       lines: [
         { left: 'Status', right: 'Before “any update?” emails', tone: 'positive' },
-        { left: 'Assist', right: 'Human sends', tone: 'accent' },
+        { left: 'Replies', right: 'Humans send', tone: 'accent' },
         { left: 'Access', right: 'Scoped folders + flows', tone: 'neutral' },
       ],
     },
     agentFeed: {
-      title: 'Service queue',
+      title: 'Service desk drafts',
       activities: [
-        { agent: 'Intake', action: 'Clean ticket draft', time: 'live' },
-        { agent: 'Answer', action: 'Approved-sources only', time: 'fast' },
+        { agent: 'Intake', action: 'Clean ticket draft—you approve', time: 'live' },
+        { agent: 'Answer', action: 'Only sources you designate', time: 'fast' },
       ],
     },
     dashboardChrome: {

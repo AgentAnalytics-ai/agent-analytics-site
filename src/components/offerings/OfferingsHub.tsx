@@ -15,18 +15,17 @@ export function OfferingsHub() {
         <Container>
           <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-sky-500/15 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-sky-800 dark:text-sky-300">
             <LayoutGrid className="h-4 w-4" aria-hidden />
-            Four packages
+            Four builds
           </div>
           <h1 className="max-w-3xl font-display text-4xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 md:text-5xl">
             Start with your public site—add launches, workspace, or a portal only when this work truly needs them.
           </h1>
           <p className="mt-5 max-w-2xl text-lg text-neutral-600 dark:text-neutral-400">
-            Same four lanes everywhere on the site—including the hero. Each tile below opens previews, checklist,
-            delivery stack,{' '}
-            <span className="text-neutral-500 dark:text-neutral-500">optional expert assists</span>
-            —and linking out is always explicit. Bundled wording (no budgets) lives on the{' '}
+            Every card opens a live-style preview plus what ships and how we collaborate—optional drafting and QA from our
+            team, with your approval before customer-facing launches. Prefer a concise written walk-through (without
+            pricing)? See the{' '}
             <Link href="/client-offerings-2026.html" className="font-medium text-sky-600 hover:underline dark:text-sky-400">
-              client overview
+              one-page overview
             </Link>
             .
           </p>
@@ -35,9 +34,7 @@ export function OfferingsHub() {
 
       <Section spacing="xl" background="white" className="pb-24">
         <Container>
-          {/*
-            Soft radial behind the grid—same vocabulary as homepage hero pedestal (feathers to white ground).
-          */}
+          {/* Soft radial behind the grid */}
           <div
             className="rounded-[2rem] bg-[radial-gradient(ellipse_100%_80%_at_50%_0%,rgba(224,242,254,0.35)_0%,rgba(250,250,250,1)_62%,rgba(250,250,250,1)_100%)] px-2 py-8 sm:p-8 md:p-10
               dark:bg-[radial-gradient(ellipse_95%_70%_at_50%_-5%,rgba(56,189,248,0.08)_0%,transparent_55%)]"
@@ -83,7 +80,7 @@ function OfferingHubCard({ slug }: { slug: OfferingSlug }) {
           </span>
         </div>
 
-        {/* Mini vignette ribbon—ties to homepage tiles */}
+        {/* Mini vignette ribbon */}
         <div className="border-b border-neutral-100 bg-gradient-to-b from-sky-50/80 to-white px-4 py-3 dark:border-neutral-800 dark:from-sky-950/30 dark:to-neutral-950">
           <PackageMiniVisual slug={slug} />
         </div>
@@ -104,7 +101,7 @@ function OfferingHubCard({ slug }: { slug: OfferingSlug }) {
           <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400 line-clamp-3">{o.summary}</p>
           <p className="mt-6 rounded-xl bg-gradient-to-br from-sky-50/90 to-neutral-50/80 px-3.5 py-3 text-sm leading-snug text-neutral-700 ring-1 ring-sky-200/35 dark:from-sky-950/25 dark:to-neutral-900/60 dark:text-neutral-300 dark:ring-sky-900/30">
             <span className="block text-[11px] font-semibold uppercase tracking-wide text-sky-700/90 dark:text-sky-400/95">
-              First unlock
+              Starting point
             </span>
             <span className="mt-1.5 block font-semibold text-neutral-900 dark:text-neutral-50">{o.youGet[0]}</span>
           </p>

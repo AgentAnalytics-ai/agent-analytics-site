@@ -9,10 +9,10 @@ import { PackageMiniVisual } from './PackageMiniVisual';
 import { PACKAGE_ICONS } from '@/lib/offeringIcons';
 import { Bot } from 'lucide-react';
 
-/** Homepage: all four packages visible—mini visual + plain action line; whole tile links to the SKU page. */
+/** Homepage: links to live offering previews. */
 export function HeroInteractivePanel() {
   const uid = useId();
-  const listId = `${uid}-four-packages`;
+  const listId = `${uid}-offering-cards`;
 
   return (
     <motion.div
@@ -28,10 +28,10 @@ export function HeroInteractivePanel() {
               id={`${uid}-legend`}
               className="font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-sky-600 dark:text-sky-400 sm:text-[11px]"
             >
-              Packages
+              What we build
             </p>
-            <p className="mt-1 max-w-[16rem] text-[12px] leading-snug text-neutral-500 dark:text-neutral-400">
-              Same four surfaces as <span className="text-neutral-700 dark:text-neutral-300">Offerings</span>—open any tile for the live preview.
+            <p className="mt-1 max-w-[18rem] text-[12px] leading-snug text-neutral-500 dark:text-neutral-400">
+              These match our <span className="text-neutral-700 dark:text-neutral-300">Offerings</span> pages—pick a preview to walk through examples.
             </p>
           </div>
           <Link
@@ -61,8 +61,8 @@ export function HeroInteractivePanel() {
           <p className="flex min-w-0 items-start gap-2 sm:max-w-[85%]">
             <Bot className="mt-0.5 size-3.5 shrink-0 text-sky-500 dark:text-sky-400" aria-hidden />
             <span>
-              <span className="font-medium text-neutral-700 dark:text-neutral-300">Expert assists</span>
-              {' — '}Draft and check help; nothing customer-facing ships without your sign-off.
+              <span className="font-medium text-neutral-700 dark:text-neutral-300">Editorial support</span>
+              {' — '}Optional drafting and QA from us—your team gives final approval before anything customer-facing goes live.
             </span>
           </p>
           <p className="flex shrink-0 flex-wrap gap-x-3 gap-y-1 pl-[1.375rem] sm:justify-end sm:pl-0">
@@ -70,7 +70,7 @@ export function HeroInteractivePanel() {
               Services
             </Link>
             <Link href="/client-offerings-2026.html" className="font-medium text-sky-600 underline-offset-4 hover:underline dark:text-sky-400">
-              Client overview
+              One-page overview
             </Link>
           </p>
         </footer>

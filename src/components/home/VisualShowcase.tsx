@@ -36,7 +36,7 @@ interface ShowcaseLane {
   deliveryNote: string;
   /** Right column: one-line “why this snapshot exists.” */
   previewCaption: string;
-  /** Map delivery pattern → packaged offering pages (context is unique; link labels come from `OFFERINGS`). */
+  /** Offerings bridge: tooltip context per link slug. */
   offeringRefs: readonly { slug: OfferingSlug; context: string }[];
   icon: LucideIcon;
   connections: string[];
@@ -103,7 +103,7 @@ export function VisualShowcase() {
       previewCaption: 'Sample throughput only.',
       offeringRefs: [
         { slug: 'client-portal', context: 'Primary quote for authenticated client tools.' },
-        { slug: 'website', context: 'Public capture often runs beside the portal sprint.' },
+        { slug: 'website', context: 'Public capture often launches alongside heavier portal work.' },
       ],
       icon: FileText,
       connections: ['CRM', 'Payments', 'Identity', 'Storage'],
@@ -320,26 +320,26 @@ export function VisualShowcase() {
           {/* Header */}
           <motion.div {...fadeUpReveal()} className="mb-10 text-center md:mb-14">
             <p className="mx-auto mb-3 font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-sky-600 dark:text-sky-400 sm:text-[11px]">
-              Delivery snapshot
+              How builds show up
             </p>
             <h2 className="text-balance font-display text-3xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-4xl md:text-5xl">
-              Four lanes<span className="text-neutral-500 dark:text-neutral-400">—see the pulse.</span>
+              Four common<span className="text-neutral-500 dark:text-neutral-400"> shapes of work.</span>
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-sm text-neutral-600 dark:text-neutral-400 md:text-base">
-              Tap a lane. Left = story. Right = motion. Packaging stays on Offerings—not here.
+              Choose a category for context—sample activity beside it is illustrative. Scope, pricing, and full previews stay on Offerings.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               <Link
                 href="/offerings"
                 className="inline-flex rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 shadow-sm transition hover:border-sky-300 hover:text-sky-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-sky-600 dark:hover:text-sky-400"
               >
-                Open Offerings
+                See Offerings
               </Link>
               <Link
                 href="/client-offerings-2026.html"
                 className="inline-flex rounded-full border border-transparent bg-neutral-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
               >
-                Client overview
+                One-page overview
               </Link>
             </div>
           </motion.div>
@@ -478,7 +478,7 @@ export function VisualShowcase() {
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/80 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
                               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400 dark:text-neutral-500">
-                                Fits when
+                                Typical signal
                               </p>
                               <p className="mt-2 text-sm font-medium leading-snug text-neutral-800 dark:text-neutral-200">{currentLane.fit}</p>
                             </div>
@@ -492,7 +492,7 @@ export function VisualShowcase() {
 
                           <div>
                             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
-                              Scoped on Offerings
+                              Related previews
                             </p>
                             <div className="mt-2 flex flex-wrap gap-2">
                               {currentLane.offeringRefs.map((ref) => (
@@ -513,7 +513,7 @@ export function VisualShowcase() {
 
                           <div>
                             <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
-                              Moves
+                              Examples
                             </p>
                             <ul className="space-y-1.5">
                               {currentLane.plays.map((play) => (
@@ -540,12 +540,12 @@ export function VisualShowcase() {
 
                       <details className="group border-t border-white/10 bg-[#101c37] px-5 py-4 md:px-8">
                         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-left text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-200/90 outline-none marker:content-none [&::-webkit-details-marker]:hidden">
-                          <span>Same rail across every package · optional technical sketch</span>
+                          <span>How stays consistent across builds · optional sketch</span>
                           <span className="text-sky-300/70 transition group-open:rotate-180">▼</span>
                         </summary>
                         <div className="mt-4 overflow-x-auto">
                           <div className="mb-4 flex min-w-[260px] flex-wrap items-center justify-center gap-x-1 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-sky-100/90 md:justify-start md:gap-x-2">
-                            {(['Ingest', 'Scrub', 'Playbook', 'Human gate', 'CRM / webhook'] as const).map((step, i, arr) => (
+                            {(['Intake', 'Sanitize', 'Rules', 'Your approval', 'Your systems'] as const).map((step, i, arr) => (
                               <span key={step} className="flex flex-wrap items-center gap-x-2">
                                 <span className="whitespace-nowrap rounded-lg border border-white/15 bg-white/10 px-2.5 py-1">{step}</span>
                                 {i < arr.length - 1 ? <span aria-hidden className="text-white/35">→</span> : null}
@@ -553,11 +553,12 @@ export function VisualShowcase() {
                             ))}
                           </div>
                           <p className="mb-3 max-w-prose text-xs leading-relaxed text-sky-100/65">
-                            Surfaces swap; receipts and gates don&apos;t.&nbsp;
+                            The buyer-facing product changes—but receipts, approvals, and handoffs stay disciplined. Compare
+                            the four builds on{' '}
                             <Link href="/offerings" className="font-semibold text-white underline underline-offset-2 hover:text-sky-200">
-                              Packages
+                              Offerings
                             </Link>
-                            {' —pick lanes there.'}
+                            .
                           </p>
                           <pre className="overflow-x-auto rounded-xl border border-white/15 bg-black/25 p-3 font-mono text-[10px] leading-relaxed text-sky-50/95" tabIndex={0}>
                             {`handle(signal, surface):

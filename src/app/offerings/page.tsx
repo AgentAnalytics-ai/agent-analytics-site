@@ -2,14 +2,15 @@ import type { Metadata } from 'next';
 import { OfferingsHub } from '@/components/offerings/OfferingsHub';
 
 export const metadata: Metadata = {
-  title: 'Offerings · Agent Analytics',
+  title: 'Offerings — Custom Websites & Client Portals',
   description:
-    'Four packages—marketing site, campaign landings, GTM workspace, and client portal—with the same names as each live preview.',
+    'Custom website builds and client portals for Edmond and Oklahoma City—plus landing pages and growth workspace. Built and hosted by Agent Analytics.',
+  alternates: { canonical: '/offerings' },
   openGraph: {
-    title: 'Offerings · Agent Analytics',
+    title: 'Custom Websites & Client Portals · Agent Analytics',
     description:
-      'Site, landings, workspace, portal—what you get without confusing tier math.',
-    url: 'https://agentanalytics.com/offerings',
+      'Website builds and client portals for OKC metro businesses—clear packages, local studio.',
+    url: 'https://www.agentanalyticsai.com/offerings',
     siteName: 'Agent Analytics',
   },
 };

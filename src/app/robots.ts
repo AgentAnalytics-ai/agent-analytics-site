@@ -6,10 +6,17 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/test', '/style-guide'],
+        disallow: [
+          '/api/',
+          '/test',
+          '/style-guide',
+          '/tools/',
+          '/roundtable',
+          '/book',
+        ],
       },
     ],
-    sitemap: 'https://agentanalytics.com/sitemap.xml',
-    host: 'https://agentanalytics.com',
+    sitemap: 'https://www.agentanalyticsai.com/sitemap.xml',
+    host: 'https://www.agentanalyticsai.com',
   };
 }

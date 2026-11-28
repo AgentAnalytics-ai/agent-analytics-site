@@ -46,35 +46,79 @@ export function Logo({
   withDarkBackground = false,
 }: LogoProps) {
   const sizeClasses = {
-    sm: 'h-12',
-    md: 'h-20',
-    lg: 'h-24',
-    xl: 'h-28',
-    navbar: 'h-24',
-    footer: 'h-20',
-    blog: 'h-16',
-    watermark: 'h-56',
-    '404': 'h-40',
+    sm: 'h-8',
+    md: 'h-10',
+    lg: 'h-12',
+    xl: 'h-14',
+    /** Image height only — navbar plate is sized separately below */
+    navbar: 'h-7 md:h-8',
+    footer: 'h-11',
+    blog: 'h-8',
+    watermark: 'h-40',
+    '404': 'h-28',
   };
 
   const src = resolveSrc(variant);
   const isSymbol = src === LOGO_SRC.symbol;
 
-  const logoContent = (
-    <div className={clsx('relative', sizeClasses[size], className)}>
+  /** Navbar: plate height is fixed to the bar; mark scales inside — never clips. */
+  if (size === 'navbar') {
+    const mark = (
       <Image
         src={src}
         alt="Agent Analytics"
-        width={isSymbol ? 96 : 300}
+        width={isSymbol ? 64 : 160}
+        height={isSymbol ? 64 : 48}
+        className="h-8 w-auto object-contain object-left md:h-9"
+        sizes="180px"
+        priority
+      />
+    );
+
+    const plate = withDarkBackground ? (
+      <span
+        className={clsx(
+          'inline-flex h-11 shrink-0 items-center rounded-xl bg-[#101c37] px-2.5 shadow-sm ring-1 ring-white/10 md:h-12 md:px-3',
+          className,
+        )}
+      >
+        {mark}
+      </span>
+    ) : (
+      <span className={clsx('inline-flex h-11 shrink-0 items-center md:h-12', className)}>{mark}</span>
+    );
+
+    if (!showLink) return plate;
+
+    return (
+      <Link
+        href={href}
+        className="inline-flex shrink-0 items-center transition-opacity duration-200 hover:opacity-90"
+      >
+        {plate}
+      </Link>
+    );
+  }
+
+  const logoContent = (
+    <div className={clsx('relative flex items-center', sizeClasses[size], className)}>
+      <Image
+        src={src}
+        alt="Agent Analytics"
+        width={isSymbol ? 96 : 320}
         height={isSymbol ? 96 : 96}
-        className="h-full w-auto object-contain"
+        className="h-full w-auto max-w-none object-contain object-left"
         priority
       />
     </div>
   );
 
   const wrappedContent = withDarkBackground ? (
-    <div className="rounded-lg bg-[#101c37] px-3 py-2 shadow-lg ring-1 ring-white/10">
+    <div
+      className={clsx(
+        'inline-flex items-center justify-center rounded-xl bg-[#101c37] px-3 py-2 shadow-sm ring-1 ring-white/10',
+      )}
+    >
       {logoContent}
     </div>
   ) : (
@@ -86,7 +130,10 @@ export function Logo({
   }
 
   return (
-    <Link href={href} className="inline-block transition-opacity duration-200 hover:opacity-90">
+    <Link
+      href={href}
+      className="inline-flex max-h-full shrink-0 items-center transition-opacity duration-200 hover:opacity-90"
+    >
       {wrappedContent}
     </Link>
   );

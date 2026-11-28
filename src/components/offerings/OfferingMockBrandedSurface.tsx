@@ -1,197 +1,395 @@
 import type { ReactElement } from 'react';
 import type { Offering, OfferingSlug } from '@/data/offerings';
-
-const lineTone: Record<string, string> = {
-  positive: 'border-l-sky-600 dark:border-l-sky-400',
-  accent: 'border-l-sky-500 dark:border-l-sky-400',
-  neutral: 'border-l-slate-300 dark:border-l-neutral-600',
-};
+import { BrandMark } from '@/components/ui/BrandMark';
+import { BrandKitIcon } from '@/components/ui/BrandKitIcon';
+import { SiteStudioAiVisual } from '@/components/home/SiteStudioAiVisual';
+import { OFFERING_KIT } from '@/data/offeringKit';
 
 function cx(...parts: (string | false | undefined)[]) {
   return parts.filter(Boolean).join(' ');
 }
 
+type SurfaceProps = { offering: Offering; dense: boolean; stage?: boolean };
+
+/** Quiet assist strip — sky/navy only, no alert yellow. */
 function AgentAssistStrip({ offering, dense }: { offering: Offering; dense: boolean }) {
   if (!offering.agentFeed) return null;
+  const primary = offering.agentFeed.activities[0];
+  const rest = offering.agentFeed.activities.slice(1, 3);
   return (
     <div
       className={cx(
-        'border-t border-slate-200 bg-slate-50/80 dark:border-neutral-700 dark:bg-neutral-900/40',
-        dense ? 'px-3 py-2.5' : 'px-4 py-3',
+        'border-t border-slate-200 bg-slate-50/90 dark:border-neutral-700 dark:bg-neutral-900/50',
+        dense ? 'px-3 py-2.5' : 'px-4 py-3.5',
       )}
     >
-      <p
-        className={cx(
-          'font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400',
-          dense ? 'mb-1.5 text-[9px]' : 'mb-2 text-[10px]',
-        )}
-      >
-        {offering.agentFeed.title}
-      </p>
-      <div className={cx('flex flex-col gap-1.5', dense && 'gap-1')}>
-        {offering.agentFeed.activities.map((a, i) => (
-          <div
-            key={i}
+      <div className="flex items-start gap-3">
+        <BrandKitIcon name="agent" size="md" className="rounded-lg shadow-sm" />
+        <div className="min-w-0 flex-1">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-400">
+            Ready to review
+          </p>
+          <p
             className={cx(
-              'flex items-start justify-between gap-2 rounded-lg border border-slate-200/90 bg-white dark:border-neutral-600 dark:bg-neutral-950',
-              dense ? 'px-2 py-1.5 text-[10px]' : 'px-2.5 py-2 text-[11px]',
+              'mt-1 font-semibold text-slate-900 dark:text-neutral-50',
+              dense ? 'text-[12px]' : 'text-[13px]',
             )}
           >
-            <div className="min-w-0">
-              <span className="font-semibold text-slate-800 dark:text-neutral-200">{a.agent}</span>
-              <p className={cx('text-slate-600 dark:text-neutral-400', dense ? 'mt-0 leading-snug' : 'mt-0.5')}>
-                {a.action}
-              </p>
-            </div>
-            <span className="shrink-0 tabular-nums text-slate-400 dark:text-neutral-500">{a.time}</span>
-          </div>
-        ))}
-      </div>
-      <p className={cx('text-slate-500 dark:text-neutral-500', dense ? 'mt-1.5 text-[9px]' : 'mt-2 text-[10px]')}>
-        Demo only—nothing goes live until your team approves.
-      </p>
-    </div>
-  );
-}
-
-/** Browser chrome + page bands—matches homepage “marketing site” vignette. */
-function SurfaceWebsite({ offering, dense }: { offering: Offering; dense: boolean }) {
-  const p = dense ? 'p-3' : 'p-4';
-  const barH = dense ? 'h-8' : 'h-9';
-  return (
-    <div className="rounded-xl border border-slate-300/90 bg-slate-100 p-1 shadow-inner dark:border-neutral-600 dark:bg-neutral-900/80">
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-950">
-        <div
-          className={cx(
-            'flex items-center gap-2 bg-[#101c37] px-3',
-            barH,
-          )}
-        >
-          <div className="flex gap-1" aria-hidden>
-            <span className="h-2 w-2 rounded-full bg-slate-500" />
-            <span className="h-2 w-2 rounded-full bg-slate-500" />
-            <span className="h-2 w-2 rounded-full bg-slate-500" />
-          </div>
-          <div className="min-w-0 flex-1 rounded bg-slate-900/60 px-2 py-1 text-[10px] text-slate-400 truncate dark:text-slate-500">
-            yourbrand.com · {offering.dashboardChrome.actionLeft.toLowerCase()}
-          </div>
-        </div>
-        <div className={cx(p, 'space-y-3')}>
-          <div
-            className={cx(
-              'rounded-lg bg-gradient-to-br from-sky-100 via-sky-50 to-white ring-1 ring-sky-200/60 dark:from-sky-950/50 dark:via-neutral-950 dark:to-neutral-950 dark:ring-sky-900/40',
-              dense ? 'h-10' : 'h-14',
-            )}
-          />
-          <div className="space-y-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
-              {offering.prospectFeed.title}
-            </p>
-            {offering.prospectFeed.lines.map((line, i) => (
-              <div
-                key={i}
-                className={cx(
-                  'border-l-4 bg-slate-50 py-2 pl-3 pr-2 dark:bg-neutral-900/60',
-                  lineTone[line.tone ?? 'neutral'],
-                )}
-              >
-                <p className="text-xs font-semibold text-slate-900 dark:text-neutral-100">{line.left}</p>
-                <p className="mt-0.5 text-[11px] leading-snug text-slate-600 dark:text-neutral-400">{line.right}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Inbox rail + mail card—matches GTM mini visual. */
-function SurfaceGtm({ offering, dense }: { offering: Offering; dense: boolean }) {
-  const lines = offering.prospectFeed.lines;
-  return (
-    <div className="rounded-xl border border-slate-300/90 bg-slate-50 p-1.5 dark:border-neutral-600 dark:bg-neutral-900/80">
-      <div className="flex gap-2 overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-950">
-        <div
-          className={cx(
-            'w-[38%] shrink-0 border-r border-slate-200 bg-slate-50/90 dark:border-neutral-700 dark:bg-neutral-900/50',
-            dense ? 'p-2' : 'p-2.5',
-          )}
-        >
-          <p className="mb-2 text-[9px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
-            Workspace
+            {primary?.action ?? 'Drafts ready'}
           </p>
-          <ul className="space-y-1.5">
-            {lines.map((line, i) => (
-              <li
-                key={i}
-                className={cx(
-                  'rounded-md border border-transparent px-2 py-1.5 text-[11px] font-medium text-slate-800 dark:text-neutral-200',
-                  i === 0 && 'border-sky-200 bg-sky-50 dark:border-sky-800 dark:bg-sky-950/40',
-                  i !== 0 && 'text-slate-600 dark:text-neutral-400',
-                )}
-              >
-                {line.left}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-neutral-400">
+            {primary?.agent}
+            {primary?.time ? ` · ${primary.time}` : ''}
+          </p>
+          {!dense && rest.length > 0 ? (
+            <ul className="mt-2.5 space-y-1 border-t border-slate-200/80 pt-2 dark:border-neutral-700">
+              {rest.map((a, i) => (
+                <li
+                  key={i}
+                  className="flex justify-between gap-2 text-[10px] text-slate-500 dark:text-neutral-500"
+                >
+                  <span className="truncate">{a.action}</span>
+                  <span className="shrink-0 tabular-nums">{a.time}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
-        <div className={cx('min-w-0 flex-1 space-y-2', dense ? 'p-2' : 'p-2.5')}>
-          <div className="rounded-lg border border-sky-200 bg-sky-50/80 p-2.5 shadow-sm dark:border-sky-800/60 dark:bg-sky-950/30">
-            <p className="text-[9px] font-semibold uppercase tracking-wider text-sky-800/80 dark:text-sky-300/90">
-              Outbound
-            </p>
-            <div className="mt-2 space-y-1.5">
-              <div className="h-1.5 w-full max-w-[85%] rounded-full bg-sky-300/70 dark:bg-sky-600/40" />
-              <div className="h-1.5 w-full max-w-[65%] rounded-full bg-sky-200/80 dark:bg-sky-700/30" />
-            </div>
-            <p className="mt-2 text-[11px] leading-snug text-slate-700 dark:text-neutral-300">{lines[2]?.right ?? lines[0].right}</p>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-white p-2 dark:border-neutral-600 dark:bg-neutral-950">
-            <p className="text-[10px] font-semibold text-slate-800 dark:text-neutral-200">{lines[1]?.left ?? 'Records'}</p>
-            <p className="mt-1 text-[11px] leading-snug text-slate-600 dark:text-neutral-400">{lines[1]?.right}</p>
-            <div className="mt-2 h-2 w-2/3 rounded bg-slate-200 dark:bg-neutral-700" />
-          </div>
-        </div>
+        <span
+          className={cx(
+            'shrink-0 rounded-lg bg-[#101c37] font-semibold text-white shadow-sm',
+            dense ? 'px-2 py-1 text-[9px]' : 'px-2.5 py-1.5 text-[10px]',
+          )}
+        >
+          Open
+        </span>
       </div>
     </div>
   );
 }
 
-/** Phone-style frame + hero + CTA—matches landing lab vignette. */
-function SurfaceLanding({ offering, dense }: { offering: Offering; dense: boolean }) {
-  const lines = offering.prospectFeed.lines;
+/**
+ * Marketing website — Site studio with visual AI (select block → pick a look).
+ */
+function SurfaceWebsite({ offering, dense, stage }: SurfaceProps) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_20px_40px_-24px_rgba(15,23,42,0.2)]">
+      <div
+        className={cx(
+          'flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/90',
+          dense ? 'px-2.5 py-2' : stage ? 'px-5 py-3' : 'px-4 py-2.5',
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <BrandKitIcon name="website" size={dense ? 'sm' : 'md'} className="rounded-lg" />
+          <div className="min-w-0">
+            <p className="truncate font-display text-[12px] font-semibold text-slate-900 sm:text-sm">
+              Site studio
+            </p>
+            <p className="truncate text-[9px] text-slate-400">Design with AI · visual</p>
+          </div>
+        </div>
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#101c37] text-[9px] font-bold text-white">
+          G
+        </span>
+      </div>
+      <SiteStudioAiVisual compact={dense && !stage} />
+      {stage && !dense ? (
+        <p className="border-t border-slate-100 px-4 py-2 text-center text-[10px] text-slate-400">
+          {offering.dashboardChrome.flavorLine}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * GTM — visual pipeline board (same language as homepage).
+ */
+function SurfaceGtm({ offering, dense, stage }: SurfaceProps) {
+  const cols = [
+    {
+      stage: 'New',
+      count: 2,
+      deals: [
+        { name: 'Helix', value: '$8k', who: 'A' },
+        { name: 'Orbit', value: '$3k', who: 'M' },
+      ],
+    },
+    {
+      stage: 'Demo',
+      count: dense ? 1 : 2,
+      deals: dense
+        ? [{ name: 'Bright', value: '$12k', who: 'G' }]
+        : [
+            { name: 'Brightline', value: '$12k', who: 'G' },
+            { name: 'North', value: '$9k', who: 'M' },
+          ],
+    },
+    {
+      stage: 'Won',
+      count: 1,
+      deals: [{ name: 'Summit', value: '$18k', who: 'G' }],
+    },
+  ];
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_20px_40px_-24px_rgba(15,23,42,0.2)]">
+      <div
+        className={cx(
+          'flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/90',
+          dense ? 'px-2.5 py-2' : stage ? 'px-5 py-3' : 'px-4 py-2.5',
+        )}
+      >
+        <div className="flex items-center gap-2">
+          <BrandKitIcon
+            name={OFFERING_KIT['gtm-engine']}
+            size={dense ? 'sm' : 'md'}
+            className="rounded-lg"
+          />
+          <div>
+            <p className={cx('font-display font-semibold text-slate-900', dense ? 'text-xs' : 'text-sm')}>
+              Growth workspace
+            </p>
+            <p className="text-[9px] text-slate-400">Site · inbox · pipeline</p>
+          </div>
+        </div>
+        <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[9px] font-semibold text-sky-700">
+          Live
+        </span>
+      </div>
+
+      {!dense ? (
+        <div className="border-b border-slate-100 bg-slate-50/90 px-4 py-3">
+          <div className="mb-1.5 flex items-baseline justify-between">
+            <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">In motion</p>
+            <p className="font-display text-lg font-bold tabular-nums text-[#101c37]">$50k</p>
+          </div>
+          <div className="flex h-2 overflow-hidden rounded-full bg-slate-200/80" aria-hidden>
+            <span className="w-[22%] bg-sky-500" />
+            <span className="w-[42%] bg-sky-300" />
+            <span className="w-[36%] bg-emerald-500" />
+          </div>
+          <div className="mt-1.5 flex justify-between text-[9px] font-medium text-slate-500">
+            <span className="flex items-center gap-1">
+              <span className="size-1.5 rounded-full bg-sky-500" aria-hidden />
+              New $11k
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="size-1.5 rounded-full bg-sky-300" aria-hidden />
+              Demo $21k
+            </span>
+            <span className="flex items-center gap-1 text-emerald-700">
+              <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
+              Won $18k
+            </span>
+          </div>
+        </div>
+      ) : null}
+
+      <div className={cx('grid grid-cols-3 gap-1.5 bg-slate-50/40', dense ? 'p-2' : stage ? 'p-4' : 'p-3')}>
+        {cols.map((col) => {
+          const accent =
+            col.stage === 'New' ? 'bg-sky-500' : col.stage === 'Demo' ? 'bg-sky-300' : 'bg-emerald-500';
+          return (
+            <div
+              key={col.stage}
+              className="min-w-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200/80"
+            >
+              <div className="flex items-center gap-1.5 border-b border-slate-100 bg-slate-50/90 px-1.5 py-1.5 sm:px-2">
+                <span className={`size-1.5 shrink-0 rounded-full ${accent}`} aria-hidden />
+                <p className="text-[8px] font-bold uppercase tracking-wider text-[#101c37]">{col.stage}</p>
+              </div>
+              <div className="space-y-1 p-1.5">
+                {col.deals.map((d) => (
+                  <div
+                    key={d.name}
+                    className="rounded-md border-l-2 border-[#101c37] bg-slate-50 px-1.5 py-1.5"
+                  >
+                    <div className="flex items-center gap-1">
+                      <span className="flex size-3.5 shrink-0 items-center justify-center rounded-full bg-[#101c37] text-[6px] font-bold text-white">
+                        {d.who}
+                      </span>
+                      <span className="min-w-0 truncate text-[9px] font-semibold text-slate-800">
+                        {d.name}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 font-display text-[10px] font-bold tabular-nums text-[#101c37]">
+                      {d.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {!dense ? (
+        <p className="border-t border-slate-100 px-3 py-2 text-center text-[10px] text-slate-400">
+          {offering.prospectFeed.lines[0]?.right ?? 'Handoffs stay on one board.'}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Campaign landing — phone composition: claim → proof → one CTA.
+ */
+function SurfaceLanding({ offering, dense, stage }: SurfaceProps) {
+  const hero = offering.prospectFeed.lines[0];
+  const proof = offering.prospectFeed.lines[1];
   return (
     <div className="flex justify-center">
       <div
         className={cx(
-          'w-full max-w-[220px] rounded-[1.35rem] border-2 border-slate-300 bg-slate-100 p-1.5 shadow-md dark:border-neutral-600 dark:bg-neutral-800/80',
-          !dense && 'sm:max-w-[240px]',
+          'w-full rounded-[1.5rem] border-2 border-slate-300 bg-slate-100 p-1.5 shadow-md dark:border-neutral-600 dark:bg-neutral-800/80',
+          dense ? 'max-w-[200px]' : stage ? 'max-w-[260px] sm:max-w-[300px]' : 'max-w-[220px]',
         )}
       >
-        <div className="overflow-hidden rounded-[1.1rem] border border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-950">
-          <div className="h-2.5 bg-slate-200 dark:bg-neutral-800" aria-hidden />
-          <div className={cx(dense ? 'space-y-2.5 px-3 py-3' : 'space-y-3 px-3.5 py-4')}>
-            <div className="mx-auto h-1.5 w-16 rounded-full bg-slate-200 dark:bg-neutral-700" aria-hidden />
-            <div className={cx('rounded-xl bg-gradient-to-b from-sky-100 to-sky-50 ring-1 ring-sky-200/70 dark:from-sky-950/70 dark:to-neutral-950 dark:ring-sky-900/40', dense ? 'h-16' : 'h-[4.25rem]')} />
-            <ul className="space-y-1.5">
-              {lines.map((line, i) => (
-                <li key={i} className="text-[10px] leading-snug text-slate-600 dark:text-neutral-400">
-                  <span className="font-semibold text-slate-900 dark:text-neutral-200">{line.left}.</span>{' '}
-                  {line.right}
+        <div className="overflow-hidden rounded-[1.2rem] border border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-950">
+          <div className="flex justify-center bg-slate-50 py-1.5 dark:bg-neutral-900">
+            <span className="h-1 w-12 rounded-full bg-slate-300 dark:bg-neutral-600" aria-hidden />
+          </div>
+          <div className={cx(dense ? 'space-y-2.5 px-3 py-3' : 'space-y-3 px-4 py-4')}>
+            <div className="flex justify-center">
+              <BrandKitIcon name="funnel" size="md" className="rounded-lg shadow-sm" />
+            </div>
+            <p
+              className={cx(
+                'text-center font-display font-bold leading-snug tracking-tight text-slate-900 dark:text-white',
+                dense ? 'text-sm' : 'text-base',
+              )}
+            >
+              {hero?.left ?? 'One offer. One action.'}
+            </p>
+            <p className="text-center text-[11px] leading-relaxed text-slate-500 dark:text-neutral-400">
+              {hero?.right ?? 'Campaign landings that hand off cleanly.'}
+            </p>
+            {!dense && proof ? (
+              <p className="rounded-lg bg-sky-50 px-2.5 py-2 text-center text-[10px] text-sky-800 dark:bg-sky-950/40 dark:text-sky-300">
+                {proof.left}: {proof.right}
+              </p>
+            ) : null}
+            <div className="pt-1">
+              <div className="rounded-xl bg-sky-600 py-2.5 text-center text-[11px] font-semibold text-white shadow-sm">
+                {offering.dashboardChrome.actionRight}
+              </div>
+              <p className="mt-2 text-center text-[9px] text-slate-400">No clutter. One path.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Client portal — 2029 calm density: soft sidebar + main, one primary action.
+ */
+function SurfacePortal({ offering, dense, stage }: SurfaceProps) {
+  const next = offering.prospectFeed.lines[0];
+  const items = offering.prospectFeed.lines.slice(0, 3);
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_20px_40px_-24px_rgba(15,23,42,0.2)]">
+      <div
+        className={cx(
+          'flex items-center justify-between gap-3 border-b border-slate-100 bg-white',
+          dense ? 'px-3 py-2' : stage ? 'px-5 py-3' : 'px-4 py-2.5',
+        )}
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <BrandKitIcon
+            name={OFFERING_KIT['client-portal']}
+            size={dense ? 'sm' : 'md'}
+            className="rounded-lg"
+          />
+          <div className="min-w-0">
+            <p className="truncate font-display text-[12px] font-semibold text-slate-900 sm:text-sm">
+              Your brand · Portal
+            </p>
+            <p className="text-[9px] text-slate-400">yourbrand.com/portal</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="hidden rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-medium text-slate-500 sm:inline">
+            Jordan · Admin
+          </span>
+          <span className="flex size-7 items-center justify-center rounded-full bg-[#101c37] text-[9px] font-bold text-white">
+            J
+          </span>
+        </div>
+      </div>
+
+      <div className={cx('grid bg-slate-50/50', stage && !dense ? 'sm:grid-cols-[7.5rem_1fr]' : '')}>
+        {stage && !dense ? (
+          <aside className="hidden border-r border-slate-100 bg-white p-3 sm:block">
+            <p className="mb-2 px-1 text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              Menu
+            </p>
+            <ul className="space-y-1">
+              {['Home', 'Contracts', 'Invoices', 'Files'].map((label, i) => (
+                <li
+                  key={label}
+                  className={cx(
+                    'rounded-lg px-2 py-1.5 text-[10px] font-medium',
+                    i === 0 ? 'bg-sky-50 text-sky-800' : 'text-slate-500',
+                  )}
+                >
+                  {label}
                 </li>
               ))}
             </ul>
-            <div className="flex justify-center pt-0.5">
+          </aside>
+        ) : null}
+
+        <div className={cx(dense ? 'p-3' : stage ? 'p-4 sm:p-5' : 'p-3.5')}>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            Overview
+          </p>
+          <p className={cx('mt-1 font-display font-bold text-slate-900', dense ? 'text-sm' : 'text-base')}>
+            Good morning
+          </p>
+
+          <div
+            className={cx(
+              'mt-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm',
+              !dense && 'sm:p-3.5',
+            )}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-sky-600">
+                  Primary
+                </p>
+                <p className="mt-1 text-[13px] font-semibold text-slate-900">
+                  {next?.left ?? 'Renewal ready to sign'}
+                </p>
+                <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-slate-500">
+                  {next?.right ?? 'MSA and invoice stay in one place.'}
+                </p>
+              </div>
+              <span className="shrink-0 rounded-full bg-[#101c37] px-2.5 py-1 text-[9px] font-semibold text-white">
+                Open
+              </span>
+            </div>
+          </div>
+
+          <div className={cx('mt-2.5 grid gap-2', !dense ? 'grid-cols-3' : 'grid-cols-2')}>
+            {(dense ? items.slice(0, 2) : [
+              { left: 'Contracts', right: '2 active' },
+              { left: 'Invoices', right: 'Paid' },
+              { left: 'Files', right: '12 shared' },
+            ]).map((card, i) => (
               <div
-                className={cx(
-                  'rounded-full bg-sky-600 px-5 py-2 text-center text-[10px] font-semibold text-white shadow-sm dark:bg-sky-500',
-                  dense && 'px-4 py-1.5',
-                )}
+                key={`${card.left}-${i}`}
+                className="rounded-xl border border-slate-100 bg-white px-2.5 py-2"
               >
-                {offering.dashboardChrome.actionRight}
+                <p className="text-[9px] font-medium text-slate-400">{card.left}</p>
+                <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-800">
+                  {'right' in card ? card.right : ''}
+                </p>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -199,67 +397,32 @@ function SurfaceLanding({ offering, dense }: { offering: Offering; dense: boolea
   );
 }
 
-/** Avatar + account panels—matches client portal vignette. */
-function SurfacePortal({ offering, dense }: { offering: Offering; dense: boolean }) {
-  const lines = offering.prospectFeed.lines;
-  return (
-    <div className="rounded-xl border border-slate-300/90 bg-slate-50 p-1.5 dark:border-neutral-600 dark:bg-neutral-900/80">
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-neutral-700 dark:bg-neutral-950">
-        <div className={cx('flex gap-3', dense ? 'p-3' : 'p-4')}>
-          <div className="flex shrink-0 flex-col items-center gap-2">
-            <div
-              className={cx(
-                'rounded-full bg-sky-100 ring-2 ring-sky-200 dark:bg-sky-950/60 dark:ring-sky-800',
-                dense ? 'h-14 w-14' : 'h-16 w-16',
-              )}
-            >
-              <div className="flex h-full items-center justify-center">
-                <div className={cx('rounded-full bg-[#101c37]', dense ? 'h-7 w-7' : 'h-8 w-8')} aria-hidden />
-              </div>
-            </div>
-            <span className="text-[9px] font-medium text-slate-500 dark:text-neutral-400">Account</span>
-          </div>
-          <div className="min-w-0 flex-1 space-y-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
-              {offering.prospectFeed.title}
-            </p>
-            <div className="space-y-2">
-              {lines.map((line, i) => (
-                <div
-                  key={i}
-                  className="rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-2 dark:border-neutral-700 dark:bg-neutral-900/50"
-                >
-                  <div className="h-1.5 w-12 rounded-full bg-sky-200/90 dark:bg-sky-900/60" />
-                  <p className="mt-1.5 text-xs font-semibold text-slate-900 dark:text-neutral-100">{line.left}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-slate-600 dark:text-neutral-400">{line.right}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const SURFACE_BY_SLUG: Record<
-  OfferingSlug,
-  (props: { offering: Offering; dense: boolean }) => ReactElement
-> = {
+const SURFACE_BY_SLUG: Record<OfferingSlug, (props: SurfaceProps) => ReactElement> = {
   website: SurfaceWebsite,
   'gtm-engine': SurfaceGtm,
   'landing-lab': SurfaceLanding,
   'client-portal': SurfacePortal,
 };
 
-export function OfferingMockBrandedSurface({ offering, dense }: { offering: Offering; dense: boolean }) {
+export function OfferingMockBrandedSurface({
+  offering,
+  dense,
+  stage = false,
+}: {
+  offering: Offering;
+  dense: boolean;
+  stage?: boolean;
+}) {
   const Surface = SURFACE_BY_SLUG[offering.slug];
+  /** Keep website/portal previews product-clean — no agent strip under them. */
+  const showAssist =
+    offering.slug === 'gtm-engine' || offering.slug === 'landing-lab';
   return (
-    <div className={cx(dense ? 'space-y-0' : 'space-y-0')}>
-      <div className={dense ? 'p-3' : 'p-4'}>
-        <Surface offering={offering} dense={dense} />
+    <div>
+      <div className={dense ? 'p-3' : stage ? 'p-5 sm:p-6' : 'p-4'}>
+        <Surface offering={offering} dense={dense} stage={stage} />
       </div>
-      <AgentAssistStrip offering={offering} dense={dense} />
+      {showAssist ? <AgentAssistStrip offering={offering} dense={dense} /> : null}
     </div>
   );
 }

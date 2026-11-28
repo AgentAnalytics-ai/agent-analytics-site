@@ -1,104 +1,108 @@
 import { CityData } from '@/types/location';
 
+const SHARED_SERVICES = [
+  {
+    title: 'Custom marketing websites',
+    description:
+      'Fast, credible sites your team can update—built for local search and clear leads.',
+    icon: 'website',
+  },
+  {
+    title: 'Client portals',
+    description:
+      'Signed-in spaces for status, files, and invoices—so clients stop chasing email.',
+    icon: 'portal',
+  },
+  {
+    title: 'Landing pages',
+    description:
+      'Focused pages for ads and outbound—one CTA, tracked, ready for sales.',
+    icon: 'landing',
+  },
+] as const;
+
+const NAP = {
+  email: 'hello@agentanalyticsai.com',
+  address: '9905 S Pennsylvania Ave, STE A, Oklahoma City, OK 73159',
+} as const;
+
 export const cities: CityData[] = [
   {
     id: 'oklahoma-city',
     name: 'Oklahoma City',
     slug: 'oklahoma-city',
     state: 'Oklahoma',
-    coordinates: {
-      lat: 35.4676,
-      lng: -97.5164,
-    },
+    coordinates: { lat: 35.4676, lng: -97.5164 },
     description:
-      'AI consulting services in Oklahoma City, helping local businesses leverage artificial intelligence for strategic growth and operational efficiency.',
-    heroTitle: 'AI Consulting in Oklahoma City',
+      'Custom website builds and client portals for Oklahoma City businesses—under your brand, hosted locally.',
+    heroTitle: 'Custom websites & client portals in Oklahoma City',
     heroSubtitle:
-      'Proudly based in OKC, Agent Analytics Studio helps local and national businesses unlock the power of artificial intelligence.',
-    services: [
-      {
-        title: 'AI Strategy Development',
-        description:
-          "Comprehensive AI roadmaps tailored to Oklahoma City's business landscape, from energy sector optimization to healthcare innovation.",
-        icon: '🎯',
-      },
-      {
-        title: 'Implementation & Integration',
-        description:
-          'Seamless AI system deployment with local technical expertise and ongoing support for your digital transformation journey.',
-        icon: '⚙️',
-      },
-      {
-        title: 'Team Training & Enablement',
-        description:
-          'Empower your Oklahoma workforce with AI literacy and hands-on training to maximize the value of your technology investments.',
-        icon: '🎓',
-      },
-    ],
-    testimonials: [
-      {
-        name: 'Sarah Johnson',
-        company: 'Oklahoma Energy Solutions',
-        role: 'CTO',
-        content:
-          'Agent Analytics transformed our data operations. Their AI strategy helped us reduce costs by 30% while improving efficiency across all our Oklahoma facilities.',
-        rating: 5,
-      },
-      {
-        name: 'Michael Chen',
-        company: 'OKC Healthcare Partners',
-        role: 'Operations Director',
-        content:
-          "The team at Agent Analytics understood our unique challenges in Oklahoma's healthcare market. Their AI implementation was seamless and delivered immediate results.",
-        rating: 5,
-      },
-      {
-        name: 'Lisa Rodriguez',
-        company: 'Sooner Manufacturing Co.',
-        role: 'CEO',
-        content:
-          'Working with local AI experts made all the difference. Agent Analytics helped us modernize our manufacturing processes while keeping our Oklahoma roots strong.',
-        rating: 5,
-      },
-    ],
+      'OKC-metro studio. Marketing websites that convert, plus branded portals clients actually use.',
+    services: [...SHARED_SERVICES],
+    testimonials: [],
     seo: {
-      title: 'AI Consulting in Oklahoma City | Agent Analytics Studio',
+      title: 'Custom Website & Client Portal Builds in Oklahoma City | Agent Analytics',
       description:
-        'Based in Oklahoma City, Agent Analytics helps businesses navigate and implement AI strategies. Book your strategy session today.',
+        'Custom website design and client portal development for Oklahoma City businesses. Built under your brand, hosted with monthly care from a local studio. Book a conversation.',
       keywords: [
-        'AI consulting Oklahoma City',
-        'artificial intelligence Oklahoma',
-        'AI strategy OKC',
-        'machine learning consulting Oklahoma',
-        'digital transformation Oklahoma City',
+        'custom website Oklahoma City',
+        'website design OKC',
+        'web design Oklahoma City',
+        'client portal Oklahoma City',
+        'client portal software OKC',
+        'custom website build OKC',
+        'business website Oklahoma City',
+        'customer portal Oklahoma City',
+        'Agent Analytics OKC',
       ],
     },
-    contactInfo: {
-      phone: '+1 (405) 555-0123',
-      email: 'okc@agentanalytics.com',
-      address: '9905 S Pennsylvania Ave, STE A, Oklahoma City, OK 73159',
-    },
+    contactInfo: { ...NAP },
     businessInfo: {
       companyName: 'Agent Analytics LLC',
-      registeredAddress:
-        '9905 S Pennsylvania Ave, STE A, Oklahoma City, OK 73159',
+      registeredAddress: NAP.address,
       registeredAgent: 'Northwest Registered Agent',
-      locationType: 'Remote AI consulting studio',
-      serviceArea: 'Local and national clients',
+      locationType: 'Custom software studio',
+      serviceArea: 'Oklahoma City, Edmond, and OKC metro',
     },
   },
-  // Future cities can be added here
-  // {
-  //   id: 'dallas',
-  //   name: 'Dallas',
-  //   slug: 'dallas',
-  //   state: 'Texas',
-  //   coordinates: {
-  //     lat: 32.7767,
-  //     lng: -96.7970,
-  //   },
-  //   // ... rest of the data
-  // },
+  {
+    id: 'edmond',
+    name: 'Edmond',
+    slug: 'edmond',
+    state: 'Oklahoma',
+    coordinates: { lat: 35.6528, lng: -97.4781 },
+    description:
+      'Custom website builds and client portals for Edmond businesses—local studio, clear pricing, hosting included.',
+    heroTitle: 'Custom websites & client portals in Edmond',
+    heroSubtitle:
+      'Serving Edmond and North OKC. Credible marketing sites and branded client portals—built and hosted by us.',
+    services: [...SHARED_SERVICES],
+    testimonials: [],
+    seo: {
+      title: 'Custom Website & Client Portal Builds in Edmond, OK | Agent Analytics',
+      description:
+        'Custom website design and client portal development for Edmond, Oklahoma. Local studio for owner-led businesses—build once, host with us. Book a conversation.',
+      keywords: [
+        'custom website Edmond OK',
+        'website design Edmond Oklahoma',
+        'web design Edmond',
+        'client portal Edmond',
+        'client portal Edmond OK',
+        'business website Edmond',
+        'custom website build Edmond',
+        'customer portal Edmond Oklahoma',
+        'Agent Analytics Edmond',
+      ],
+    },
+    contactInfo: { ...NAP },
+    businessInfo: {
+      companyName: 'Agent Analytics LLC',
+      registeredAddress: NAP.address,
+      registeredAgent: 'Northwest Registered Agent',
+      locationType: 'Custom software studio',
+      serviceArea: 'Edmond, Oklahoma City, and OKC metro',
+    },
+  },
 ];
 
 export function getCityBySlug(slug: string): CityData | undefined {

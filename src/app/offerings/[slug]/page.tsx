@@ -17,14 +17,32 @@ export async function generateMetadata({
     return {};
   }
   const o = OFFERINGS[slug as OfferingSlug];
-  const title = `${o.shortLabel} · Offerings`;
+
+  const localSeo: Partial<Record<OfferingSlug, { title: string; description: string }>> = {
+    website: {
+      title: 'Custom Website Builds in Edmond & Oklahoma City',
+      description:
+        'Custom marketing website design for Edmond and OKC businesses—built under your brand, hosted locally. Fast sites your team can edit.',
+    },
+    'client-portal': {
+      title: 'Client Portal Development in Edmond & Oklahoma City',
+      description:
+        'Branded client portals for Edmond and OKC businesses—status, files, and invoices in one login. Built and hosted by Agent Analytics.',
+    },
+  };
+
+  const seo = localSeo[slug as OfferingSlug];
+  const title = seo?.title ?? `${o.shortLabel} · Offerings`;
+  const description = seo?.description ?? o.summary;
+
   return {
-    title: `${title} · Agent Analytics`,
-    description: o.summary,
+    title: `${title} | Agent Analytics`,
+    description,
+    alternates: { canonical: `/offerings/${slug}` },
     openGraph: {
-      title: `${o.shortLabel} · Agent Analytics`,
-      description: o.prospectLine,
-      url: `https://agentanalytics.com/offerings/${slug}`,
+      title: `${seo?.title ?? o.shortLabel} · Agent Analytics`,
+      description: seo?.description ?? o.prospectLine,
+      url: `https://www.agentanalyticsai.com/offerings/${slug}`,
       siteName: 'Agent Analytics',
     },
   };

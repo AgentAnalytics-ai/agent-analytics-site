@@ -1,11 +1,11 @@
-import type { LucideIcon } from 'lucide-react';
-import { FileText, Globe, Rocket, Zap } from 'lucide-react';
+import type { BrandKitSlug } from '@/data/brandKit';
+import { OFFERING_KIT } from '@/data/offeringKit';
 import type { OfferingSlug } from '@/data/offerings';
 
-/** Shared icons for homepage package tiles and offerings preview chrome. */
-export const PACKAGE_ICONS: Record<OfferingSlug, LucideIcon> = {
-  website: Globe,
-  'gtm-engine': Zap,
-  'landing-lab': Rocket,
-  'client-portal': FileText,
+/** Brand-kit plates for homepage package tiles and offerings chrome. */
+export const PACKAGE_ICONS: Record<OfferingSlug, BrandKitSlug> = {
+  website: OFFERING_KIT.website,
+  'gtm-engine': OFFERING_KIT['gtm-engine'],
+  'landing-lab': OFFERING_KIT['landing-lab'],
+  'client-portal': OFFERING_KIT['client-portal'],
 };

@@ -5,32 +5,39 @@ import Hero from '../components/home/Hero';
 import { LeadForm } from '../components/home/LeadForm';
 import { ProblemSection } from '../components/home/ProblemSection';
 import { VisualShowcase } from '../components/home/VisualShowcase';
-import { FutureTechSection } from '../components/home/FutureTechSection';
 import HowWeWork from '../components/home/HowWeWork';
-import { DifferentiationSection } from '../components/home/DifferentiationSection';
+import { PricingSection } from '../components/home/PricingSection';
+import { FounderTrust } from '../components/home/FounderTrust';
+import { BuildCreditModal } from '../components/home/BuildCreditModal';
+import { DocumentSnap } from '../components/layout/DocumentSnap';
 
+/**
+ * Expert studio spine (service-led, product-proven):
+ * Hero → Problem → What we build → How we ship → Pricing → Founder → Lead
+ * Build credit is a separate modal—not mixed into the lead form.
+ * DocumentSnap: each panel docks under the nav and fills the frame (lg+).
+ */
 export default function Home() {
   return (
-    <>
+    <DocumentSnap>
       <Hero
-        title="We build modern software where AI actually does the work."
-        subtitle="Turn your business processes into smart software that runs itself. No chatbots. No complexity. Just software that works."
-        primaryCTA="Let's Build It"
-        secondaryCTA="See How It Works"
+        eyebrow="Edmond & Oklahoma City"
+        beats={['We build it.', 'We keep it live.', 'Your brand stays yours.']}
+        subtitle="Site, landings, and portals under your name—built to change with you."
+        primaryCTA="Book a conversation"
+        secondaryCTA="See builds"
       />
 
-      {/* Text-heavy sections - NO zoom (distracting for reading) */}
       <ProblemSection />
 
-      {/* Dashboard/KPI section - Uses whileInView for smooth, performant animations */}
+      {/* Single product proof — Offerings-aligned rooms (A mark lives in chrome) */}
       <VisualShowcase />
 
-      {/* Text-heavy sections - NO zoom (distracting for reading) */}
-      <FutureTechSection />
       <HowWeWork />
-      <DifferentiationSection />
-
+      <PricingSection />
+      <FounderTrust />
       <LeadForm />
-    </>
+      <BuildCreditModal />
+    </DocumentSnap>
   );
 }

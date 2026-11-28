@@ -3,7 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { Navigation } from '@/components/layout/Navigation';
 import { Footer } from '@/components/layout/Footer';
-import { ScrollZoomIntoHeader } from '@/components/layout/ScrollZoomIntoHeader';
+import { PageEnter } from '@/components/layout/PageEnter';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import { OrganizationJsonLd } from '@/components/seo/JsonLd';
 
@@ -21,21 +21,24 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://agentanalytics.com'),
+  metadataBase: new URL('https://www.agentanalyticsai.com'),
   title: {
-    default: 'Agent Analytics — AI-Powered Software & Strategy',
+    default:
+      'Agent Analytics — Custom Websites & Portals in Edmond & Oklahoma City',
     template: '%s | Agent Analytics',
   },
   description:
-    'We help leaders solve hard problems using AI, product thinking, and real strategy. Websites, GTM systems, landing systems, and client portals that actually run.',
+    'Custom website builds and client portals for Edmond & Oklahoma City—under your brand, hosted by a local studio.',
   keywords: [
-    'AI consulting',
-    'AI software',
-    'agent analytics',
-    'GTM engine',
-    'client portal',
-    'landing pages',
-    'Oklahoma City AI',
+    'custom website Edmond',
+    'custom website Oklahoma City',
+    'website design OKC',
+    'website design Edmond OK',
+    'client portal Oklahoma City',
+    'client portal Edmond',
+    'marketing website OKC',
+    'custom website build OKC',
+    'Agent Analytics',
   ],
   authors: [{ name: 'Agent Analytics' }],
   creator: 'Agent Analytics',
@@ -49,10 +52,10 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: 'Agent Analytics — AI-Powered Software & Strategy',
+    title: 'Agent Analytics — Edmond & OKC custom websites & portals',
     description:
-      'We help leaders solve hard problems using AI, product thinking, and real strategy.',
-    url: 'https://agentanalytics.com',
+      'Custom websites and client portals for Edmond & OKC—built under your brand, hosted by us.',
+    url: 'https://www.agentanalyticsai.com',
     siteName: 'Agent Analytics',
     images: [
       {
@@ -67,9 +70,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Agent Analytics — AI-Powered Software & Strategy',
+    title: 'Agent Analytics — Edmond & OKC custom websites & portals',
     description:
-      'We help leaders solve hard problems using AI, product thinking, and real strategy.',
+      'Custom website builds and client portals for Edmond and Oklahoma City.',
     images: ['/images/aa-logo-full.png'],
   },
   icons: {
@@ -93,10 +96,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   // Allow pinch-zoom (a11y + mobile SEO best practice)
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
-  ],
+  themeColor: '#f8fafc',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({
@@ -107,15 +108,14 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`} suppressHydrationWarning>
       <head>
-        <meta name="color-scheme" content="light dark" />
+        <meta name="color-scheme" content="light" />
         <OrganizationJsonLd />
       </head>
-      {/* Block flow only: flex+flex-1 on main was swallowing free viewport height as empty white band above the footer. */}
       <body className={`${inter.className} antialiased`}>
         <ThemeProvider>
           <Navigation />
-          <main className="w-full min-w-0 overflow-x-clip pt-20 md:pt-28">
-            <ScrollZoomIntoHeader>{children}</ScrollZoomIntoHeader>
+          <main className="w-full min-w-0 overflow-x-clip pt-[var(--nav-h)]">
+            <PageEnter>{children}</PageEnter>
           </main>
           <Footer />
         </ThemeProvider>

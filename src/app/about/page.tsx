@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { Container } from '@/components/ui/Container';
 import { Section } from '@/components/ui/Section';
 import Button from '@/components/ui/Button';
@@ -8,13 +9,9 @@ import { CALENDLY_LINKS } from '@/lib/constants';
 import { useCalendly } from '@/hooks/useCalendly';
 import {
   ArrowRight,
-  Globe,
   Users,
   Target,
   Zap,
-  Heart,
-  Building2,
-  Languages,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { enterTransition, fadeUpReveal, fadeUpStagger } from '@/lib/motion';
@@ -28,10 +25,10 @@ export default function AboutPage() {
 
   return (
     <>
-      {/* Hero Section - Business Language Studio */}
+      {/* Hero — matches contact/home first-viewport language */}
       <Section
-        spacing="xl"
-        className="pt-32 relative overflow-hidden bg-gradient-to-br from-neutral-50 via-white to-blue-50 dark:from-neutral-900 dark:via-neutral-800 dark:to-blue-900/20"
+        fit="viewport"
+        className="relative overflow-hidden bg-gradient-to-br from-neutral-50 via-white to-blue-50 dark:from-neutral-900 dark:via-neutral-800 dark:to-blue-900/20"
       >
         {/* Background Animations */}
         <motion.div
@@ -93,35 +90,34 @@ export default function AboutPage() {
         <Container className="relative z-10">
           <div className="text-center">
             {/* Studio Positioning */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={enterTransition(0)} className="mb-8">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 dark:bg-blue-900/30 rounded-full text-blue-700 dark:text-blue-300 text-sm font-medium mb-6">
-                <Languages className="w-4 h-4" />
-                We Speak Your Language
-              </div>
-            </motion.div>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={enterTransition(0)}
+              className="mb-4 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400"
+            >
+              Edmond &amp; OKC studio
+            </motion.p>
 
             <motion.h1
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={enterTransition(0.1)}
-              className="mb-8 text-5xl font-bold leading-tight tracking-tight text-neutral-900 dark:text-white md:text-6xl lg:text-7xl"
+              transition={enterTransition(0.06)}
+              className="mb-5 font-display text-3xl font-bold leading-tight tracking-tight text-neutral-900 dark:text-white sm:text-4xl lg:text-[2.6rem]"
             >
-              Every Business Has
+              We build the place
               <br />
-              <span className="bg-gradient-to-r from-sky-500 to-blue-600 bg-clip-text text-transparent">
-                Its Own Language
-              </span>
+              your teams share
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={enterTransition(0.18)}
-              className="mx-auto mb-12 max-w-4xl text-xl leading-relaxed text-neutral-600 dark:text-neutral-400 md:text-2xl"
+              transition={enterTransition(0.12)}
+              className="mx-auto mb-8 max-w-xl text-[16px] leading-relaxed text-neutral-600 dark:text-neutral-400 sm:text-lg"
             >
-              We're a consulting studio that understands each organization is unique. 
-              Like cities, every business has its own culture, challenges, and way of operating. 
-              We help you navigate your tech debt and transformation in your own language.
+              Marketing, site, sales, and books shouldn’t live in five tools. We ship one system under
+              your brand—with a person accountable for the work.
             </motion.p>
 
             <motion.div
@@ -144,72 +140,87 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      {/* The Studio Approach */}
+      {/* Why + founder — one left composition (photo + bio share a baseline) */}
       <Section spacing="xl" background="gray" className="relative">
-        <div className="absolute inset-0 bg-gradient-to-br from-neutral-50 via-blue-50/30 to-neutral-50"></div>
+        <div className="absolute inset-0 bg-gradient-to-br from-neutral-50 via-blue-50/30 to-neutral-50" />
         <Container className="relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -18 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={enterTransition(0)}
-            >
-              <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 dark:text-white mb-6 tracking-tight">
-                Why a Studio?
-              </h2>
-              <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-6 leading-relaxed">
-                Studios understand that every project is unique. We don't apply 
-                cookie-cutter solutions—we learn your business, speak your language, 
-                and craft solutions that fit your culture.
-              </p>
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <Languages className="w-6 h-6 text-blue-600 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-neutral-900 dark:text-white">Cultural Translation</h3>
-                    <p className="text-neutral-600 dark:text-neutral-400 text-sm">We understand your business culture and speak your language.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Building2 className="w-6 h-6 text-blue-600 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-neutral-900 dark:text-white">Custom Solutions</h3>
-                    <p className="text-neutral-600 dark:text-neutral-400 text-sm">Every engagement is tailored to your unique challenges.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Target className="w-6 h-6 text-blue-600 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-neutral-900 dark:text-white">Tech Debt Navigation</h3>
-                    <p className="text-neutral-600 dark:text-neutral-400 text-sm">We help you understand and resolve your technical challenges.</p>
-                  </div>
-                </div>
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={enterTransition(0)}
+            className="mx-auto max-w-3xl"
+          >
+            <p className="mb-3 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-700 dark:text-sky-400">
+              Edmond &amp; OKC
+            </p>
+            <h2 className="mb-4 max-w-xl font-display text-3xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-[2.5rem] md:leading-[1.15]">
+              Your name on the door.
+              <br />
+              <span className="text-neutral-500 dark:text-neutral-400">Our work behind it.</span>
+            </h2>
+            <p className="mb-8 max-w-lg text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+              Local businesses shouldn’t rent a big-vendor stack just to look current. We build the
+              site and systems under your brand—and we stay.
+            </p>
+
+            {/* Founder — larger plate, bio aligned to photo top (288px source → 144px CSS) */}
+            <div className="mb-10 flex items-start gap-5 border-y border-neutral-200/90 py-6 dark:border-neutral-700/80 sm:gap-6">
+              <div className="shrink-0 rounded-2xl bg-[#101c37] p-1.5 shadow-md ring-1 ring-white/10">
+                <Image
+                  src="/images/grant-headshot.png"
+                  alt="Grant Decker, founder of Agent Analytics"
+                  width={144}
+                  height={144}
+                  className="size-28 rounded-[0.85rem] object-cover object-top sm:size-36"
+                  sizes="144px"
+                  quality={92}
+                  priority
+                />
               </div>
-            </motion.div>
-            
-            <motion.div
-              initial={{ opacity: 0, x: 18 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={enterTransition(0.12)}
-              className="rounded-2xl bg-white p-8 shadow-xl"
-            >
-              <h3 className="text-2xl font-bold text-neutral-900 dark:text-white mb-4 tracking-tight">Our Approach</h3>
-              <p className="text-lg text-neutral-600 dark:text-neutral-400 mb-6">
-                We work like a creative studio—immersing ourselves in your world, 
-                understanding your challenges, and crafting solutions that feel natural to your organization.
-              </p>
-              <div className="bg-gradient-to-r from-blue-50 to-sky-50 rounded-xl p-6 border border-blue-200">
-                <h4 className="text-xl font-bold text-neutral-900 dark:text-white mb-3 tracking-tight">The Studio Method</h4>
-                <p className="text-neutral-700 dark:text-neutral-300 mb-4">
-                  Learn → Understand → Craft → Implement. We become fluent in your 
-                  business language before proposing solutions.
+              <div className="min-w-0 pt-1 sm:pt-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-600 dark:text-sky-400">
+                  Founder
                 </p>
-                <blockquote className="text-lg text-blue-700 font-medium italic">
-                  &quot;Every business is a unique ecosystem. We learn to speak its language.&quot;
-                </blockquote>
+                <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-2xl">
+                  Grant Decker
+                </h3>
+                <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-neutral-500 dark:text-neutral-400 sm:text-[15px]">
+                  Builds under your brand. Hosts what ships. Edmond &amp; OKC.
+                </p>
               </div>
-            </motion.div>
-          </div>
+            </div>
+
+            <ol className="max-w-lg space-y-5">
+              {[
+                {
+                  title: 'Fits how you run',
+                  line: 'Site, pipeline, portal—shaped for owner-led teams, not enterprise org charts.',
+                },
+                {
+                  title: 'Honest spend',
+                  line: 'Use what you already pay for. One build, clear hosting—no seat fees for shelfware.',
+                },
+                {
+                  title: 'Same person',
+                  line: 'From first call through launch and hosting. Metro studio. No ticket queue.',
+                },
+              ].map((item, i) => (
+                <li key={item.title} className="flex gap-4">
+                  <span className="mt-0.5 font-display text-[11px] font-semibold tabular-nums tracking-wider text-sky-600/90 dark:text-sky-400">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-[15px] font-semibold tracking-tight text-neutral-900 dark:text-white">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-[13px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                      {item.line}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </motion.div>
         </Container>
       </Section>
 

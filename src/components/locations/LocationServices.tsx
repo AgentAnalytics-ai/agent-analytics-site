@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { motionStaggerContainer, motionStaggerItem } from '@/lib/motion';
 import { CityData } from '@/types/location';
 
@@ -10,115 +11,75 @@ interface LocationServicesProps {
 
 export default function LocationServices({ city }: LocationServicesProps) {
   const containerVariants = motionStaggerContainer({
-    staggerChildren: 0.2,
-    delayChildren: 0.1,
+    staggerChildren: 0.12,
+    delayChildren: 0.05,
   });
   const itemVariants = motionStaggerItem();
 
   return (
-    <section id="services" className="py-20 bg-gray-50 dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
+    <section id="offerings" className="bg-neutral-50 py-20 dark:bg-neutral-950">
+      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-10">
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          className="text-center mb-16"
+          viewport={{ once: true, margin: '-80px' }}
+          className="mb-14 text-center"
         >
           <motion.h2
             variants={itemVariants}
-            className="text-3xl font-bold text-gray-900 dark:text-white sm:text-4xl lg:text-5xl mb-6"
+            className="font-display text-3xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-4xl"
           >
-            AI Services in {city.name}
+            What we build in {city.name}
           </motion.h2>
           <motion.p
             variants={itemVariants}
-            className="max-w-3xl mx-auto text-lg text-gray-600 dark:text-gray-300"
+            className="mx-auto mt-4 max-w-2xl text-lg text-neutral-600 dark:text-neutral-400"
           >
-            We bring world-class AI expertise to {city.name}, {city.state}. Our
-            services are tailored to meet the unique challenges and
-            opportunities of your local market.
+            Clear packages for local teams—custom sites, landings, and portals—with hosting that
+            keeps us accountable.
           </motion.p>
         </motion.div>
 
-        <motion.div
+        <motion.ul
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          viewport={{ once: true, margin: '-80px' }}
+          className="grid grid-cols-1 gap-6 md:grid-cols-3"
         >
-          {city.services.map((service, index) => (
-            <motion.div
-              key={index}
+          {city.services.map((service) => (
+            <motion.li
+              key={service.title}
               variants={itemVariants}
-              className="group relative bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600"
+              className="rounded-2xl border border-neutral-200 bg-white p-8 dark:border-neutral-800 dark:bg-neutral-900"
             >
-              {/* Service Icon */}
-              <div className="mb-6 text-4xl">{service.icon}</div>
-
-              {/* Service Title */}
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+              <h3 className="font-display text-xl font-semibold text-neutral-900 dark:text-white">
                 {service.title}
               </h3>
-
-              {/* Service Description */}
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+              <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
                 {service.description}
               </p>
-
-              {/* Hover Effect */}
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
-            </motion.div>
+            </motion.li>
           ))}
-        </motion.div>
+        </motion.ul>
 
-        {/* Additional Info */}
-        <motion.div
+        <motion.p
           variants={itemVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          className="mt-16 text-center"
+          viewport={{ once: true }}
+          className="mt-10 text-center text-sm text-neutral-500"
         >
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-lg border border-gray-200 dark:border-gray-700">
-            <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
-              Why Choose Local AI Expertise?
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-600 dark:text-gray-300">
-              <div className="flex flex-col items-center">
-                <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mb-3">
-                  <span className="text-blue-600 dark:text-blue-400 text-xl">
-                    🏢
-                  </span>
-                </div>
-                <p className="text-center">
-                  Local market understanding and business relationships
-                </p>
-              </div>
-              <div className="flex flex-col items-center">
-                <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mb-3">
-                  <span className="text-green-600 dark:text-green-400 text-xl">
-                    ⚡
-                  </span>
-                </div>
-                <p className="text-center">
-                  Faster response times and on-site support when needed
-                </p>
-              </div>
-              <div className="flex flex-col items-center">
-                <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mb-3">
-                  <span className="text-purple-600 dark:text-purple-400 text-xl">
-                    🤝
-                  </span>
-                </div>
-                <p className="text-center">
-                  Personalized service and long-term partnership focus
-                </p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+          Full previews on{' '}
+          <Link
+            href="/offerings"
+            className="font-semibold text-sky-700 hover:underline dark:text-sky-400"
+          >
+            Offerings
+          </Link>
+          .
+        </motion.p>
       </div>
     </section>
   );

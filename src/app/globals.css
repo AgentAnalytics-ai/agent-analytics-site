@@ -7,6 +7,14 @@
 @layer base {
   :root {
     --font-inter: 'Inter', system-ui, sans-serif;
+    /* Fixed nav — keep section viewport math honest */
+    --nav-h: 4rem;
+  }
+
+  @media (min-width: 768px) {
+    :root {
+      --nav-h: 4.5rem;
+    }
   }
   
   html {
@@ -123,7 +131,30 @@
   animation: shimmer 3s linear infinite;
 }
 
-/* Advanced visual effects for 2027 UI */
+/* Soft atmosphere — 2029 section/modal separation (felt, not busy) */
+@keyframes aa-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.06);
+  }
+}
+
+@keyframes aa-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.08);
+  }
+}
+
+/* Advanced visual effects */
 @keyframes float {
   0%, 100% {
     transform: translateY(0px);
@@ -150,6 +181,46 @@
 
 .animate-pulse-glow {
   animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/**
+ * One composition per viewport (lg+).
+ * Panel fills the frame under the nav; flex centers the composition optically.
+ * Snap docks each panel to that frame (start + scroll-padding)—not “center”
+ * which leaves panels floating half-off-screen.
+ * Mobile stays natural height.
+ */
+.aa-viewport-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  padding-block: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .aa-viewport-panel {
+    box-sizing: border-box;
+    min-height: calc(100dvh - var(--nav-h));
+    padding-block: clamp(1rem, 2.5vh, 2rem);
+  }
+
+  /* Snap on the real scrollport (html) — dock panel under nav */
+  html.aa-snap {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: var(--nav-h);
+  }
+
+  html.aa-snap .aa-viewport-panel {
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  html.aa-snap {
+    scroll-snap-type: none;
+  }
 }
 
 /* Glassmorphism utility */

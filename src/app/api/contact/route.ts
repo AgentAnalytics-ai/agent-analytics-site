@@ -2,7 +2,8 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { validateEnv } from '@/lib/env';
+import { WEBSITE_LAUNCH } from '@/data/pricing';
+import { buildCreditNotifyEmail, contactNotifyEmail } from '@/lib/emailTemplates';
 
 // Rate limiting (simple in-memory for now)
 const rateLimit = new Map<string, { count: number; resetTime: number }>();
@@ -10,39 +11,44 @@ const rateLimit = new Map<string, { count: number; resetTime: number }>();
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
   const limit = rateLimit.get(ip);
-  
+
   if (!limit || now > limit.resetTime) {
-    rateLimit.set(ip, { count: 1, resetTime: now + 60000 }); // 1 minute window
+    rateLimit.set(ip, { count: 1, resetTime: now + 60000 });
     return true;
   }
-  
-  if (limit.count >= 3) { // 3 requests per minute
+
+  if (limit.count >= 3) {
     return false;
   }
-  
+
   limit.count++;
   return true;
 }
 
 function getClientIP(request: NextRequest): string {
-  // Next.js 15 way to get IP address
   const forwarded = request.headers.get('x-forwarded-for');
   const realIP = request.headers.get('x-real-ip');
-  
+
   if (forwarded) {
     return forwarded.split(',')[0].trim();
   }
-  
+
   if (realIP) {
     return realIP;
   }
-  
+
   return 'unknown';
+}
+
+/** Real Resend keys are longer; short values are placeholders that break local UX. */
+function getResendApiKey(): string | null {
+  const key = process.env.RESEND_API_KEY?.trim();
+  if (!key || key.length < 20) return null;
+  return key;
 }
 
 export async function POST(request: NextRequest) {
   try {
-    // Rate limiting with proper IP detection
     const ip = getClientIP(request);
     if (!checkRateLimit(ip)) {
       return NextResponse.json(
@@ -51,21 +57,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate environment
-    const env = validateEnv();
-    
-    // Parse and validate request
     const formData = await request.json();
-    
-    // Basic validation
-    if (!formData.name?.trim() || !formData.email?.trim() || !formData.message?.trim()) {
+    const source =
+      formData.source === 'build-credit'
+        ? 'build-credit'
+        : formData.source === 'lead'
+          ? 'lead'
+          : 'contact';
+    const isBuildCredit = source === 'build-credit';
+
+    if (!formData.name?.trim() || !formData.email?.trim()) {
+      return NextResponse.json({ error: 'Name and email are required' }, { status: 400 });
+    }
+
+    if (!isBuildCredit && !formData.message?.trim()) {
       return NextResponse.json(
         { error: 'Name, email, and message are required' },
         { status: 400 }
       );
     }
 
-    // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       return NextResponse.json(
@@ -74,51 +85,65 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Initialize Resend
-    const resend = new Resend(env.RESEND_API_KEY);
+    const credit = WEBSITE_LAUNCH.formCreditDisplay;
+    const creditLabel = WEBSITE_LAUNCH.creditLabel;
+    const message =
+      formData.message?.trim() ||
+      (isBuildCredit ? `${creditLabel} (${credit})` : '');
 
-    // Send notification email
-    const result = await resend.emails.send({
-      from: 'Agent Analytics <hello@agentanalyticsai.com>', // Switch back to your domain
+    const notify = isBuildCredit
+      ? buildCreditNotifyEmail({
+          name: String(formData.name).trim(),
+          email: String(formData.email).trim(),
+          company: formData.company ? String(formData.company) : undefined,
+        })
+      : contactNotifyEmail({
+          name: String(formData.name).trim(),
+          email: String(formData.email).trim(),
+          company: formData.company ? String(formData.company) : undefined,
+          phone: formData.phone ? String(formData.phone) : undefined,
+          service: formData.service ? String(formData.service) : undefined,
+          timeline: formData.timeline ? String(formData.timeline) : undefined,
+          budget: formData.budget ? String(formData.budget) : undefined,
+          message,
+          source,
+        });
+
+    const resendKey = getResendApiKey();
+
+    // Local / misconfigured: accept the lead so UX works; log for the terminal.
+    if (!resendKey) {
+      console.info('[contact] Dev capture (no valid RESEND_API_KEY):', {
+        source,
+        name: formData.name,
+        email: formData.email,
+        company: formData.company || null,
+        message,
+        subject: notify.subject,
+      });
+      return NextResponse.json({
+        success: true,
+        message: isBuildCredit ? 'Build credit request received' : 'Message sent successfully',
+        mode: 'dev-log',
+      });
+    }
+
+    const resend = new Resend(resendKey);
+    await resend.emails.send({
+      from: 'Agent Analytics <hello@agentanalyticsai.com>',
       to: ['grant@agentanalyticsai.com'],
-      subject: `New Contact Form: ${formData.name}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #1f2937;">New Contact Form Submission</h2>
-          
-          <div style="background: #f9fafb; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p><strong>Name:</strong> ${formData.name}</p>
-            <p><strong>Email:</strong> ${formData.email}</p>
-            <p><strong>Company:</strong> ${formData.company || 'Not provided'}</p>
-            <p><strong>Phone:</strong> ${formData.phone || 'Not provided'}</p>
-            <p><strong>Service:</strong> ${formData.service || 'Not specified'}</p>
-            <p><strong>Timeline:</strong> ${formData.timeline || 'Not specified'}</p>
-            <p><strong>Budget:</strong> ${formData.budget || 'Not specified'}</p>
-          </div>
-          
-          <div style="margin: 20px 0;">
-            <h3 style="color: #374151;">Message:</h3>
-            <p style="color: #6b7280; line-height: 1.6;">${formData.message}</p>
-          </div>
-          
-          <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-            <p style="color: #6b7280; font-size: 14px;">
-              Submitted at: ${new Date().toLocaleString()}
-            </p>
-          </div>
-        </div>
-      `,
+      subject: notify.subject,
+      html: notify.html,
       reply_to: formData.email,
     });
 
-    return NextResponse.json({ 
-      success: true, 
-      message: 'Message sent successfully' 
+    return NextResponse.json({
+      success: true,
+      message: isBuildCredit ? 'Build credit request received' : 'Message sent successfully',
     });
-
   } catch (error) {
     console.error('Contact API Error:', error);
-    
+
     return NextResponse.json(
       { error: 'Failed to send message. Please try again.' },
       { status: 500 }
@@ -127,8 +152,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET() {
-  return NextResponse.json({ 
+  return NextResponse.json({
     status: 'Contact API is operational',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 }

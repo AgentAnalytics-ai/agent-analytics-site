@@ -14,7 +14,9 @@ const nextConfig = {
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'http', hostname: 'localhost' },
     ],
-    formats: ['image/webp', 'image/avif'],
+    // WebP first — AVIF on large local PNGs can hang the optimizer in dev.
+    formats: ['image/webp'],
+    qualities: [75, 95],
   },
 
   // Typecheck runs in `pnpm build` before `next build`; keep Next from double-validating in CI

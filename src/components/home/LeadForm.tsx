@@ -6,12 +6,13 @@ import { fadeUpReveal } from '@/lib/motion';
 import { Container } from '../ui/Container';
 import { Section } from '../ui/Section';
 import Button from '../ui/Button';
+import { AmbientField } from '../ui/AmbientField';
+import { WEBSITE_LAUNCH } from '@/data/pricing';
 
+/** Professional inquire form — no build-credit offer mixed in. */
 export function LeadForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<
-    'idle' | 'success' | 'error'
-  >('idle');
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -23,13 +24,12 @@ export function LeadForm() {
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          source: 'lead',
           name: formData.get('name'),
           email: formData.get('email'),
-          message: formData.get('message'), // FIXED: Use 'message' instead of 'challenge'
+          message: formData.get('message'),
           company: '',
           phone: '',
           service: '',
@@ -45,7 +45,6 @@ export function LeadForm() {
         setSubmitStatus('error');
       }
     } catch {
-      // Log error for debugging but don't expose to user
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
@@ -53,23 +52,27 @@ export function LeadForm() {
   };
 
   return (
-    <Section spacing="xl" background="gray">
-      <Container>
+    <Section fit="viewport" background="gray" id="lead" className="relative overflow-hidden">
+      <AmbientField mood="ink" />
+      <Container className="relative z-10">
         <motion.div {...fadeUpReveal()} className="mx-auto max-w-2xl text-center">
-          <h2 className="mb-8 text-4xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-5xl">
-            If you want AI that actually helps your business, let's build it.
+          <h2 className="mb-2 font-display text-2xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-3xl">
+            Tell us what you need
           </h2>
+          <p className="mb-5 text-sm text-neutral-600 dark:text-neutral-400 sm:text-base">
+            We reply within 24 hours.
+          </p>
 
           {submitStatus === 'success' && (
-            <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg">
+            <div className="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-900/20">
               <p className="text-emerald-800 dark:text-emerald-200">
-                Thanks! We'll get back to you within 24 hours.
+                Thanks! We&apos;ll get back to you within 24 hours.
               </p>
             </div>
           )}
 
           {submitStatus === 'error' && (
-            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/20">
               <p className="text-red-800 dark:text-red-200">
                 Something went wrong. Please try again or contact us directly.
               </p>
@@ -80,43 +83,37 @@ export function LeadForm() {
             <div>
               <textarea
                 name="message"
-                placeholder="Describe your challenge..."
-                className="w-full p-4 border border-neutral-300 dark:border-neutral-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white transition-all duration-300"
+                placeholder="What changes often—product, audience, pricing—and where does it fall out of sync?"
+                className="w-full resize-none rounded-lg border border-neutral-300 bg-white p-4 text-neutral-900 transition-all duration-300 focus:border-transparent focus:ring-2 focus:ring-sky-500 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
                 rows={4}
                 required
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <input
                 type="text"
                 name="name"
                 placeholder="Your name"
-                className="p-4 border border-neutral-300 dark:border-neutral-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white transition-all duration-300"
+                className="rounded-lg border border-neutral-300 bg-white p-4 text-neutral-900 transition-all duration-300 focus:border-transparent focus:ring-2 focus:ring-sky-500 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
                 required
               />
               <input
                 type="email"
                 name="email"
                 placeholder="Your email"
-                className="p-4 border border-neutral-300 dark:border-neutral-600 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white transition-all duration-300"
+                className="rounded-lg border border-neutral-300 bg-white p-4 text-neutral-900 transition-all duration-300 focus:border-transparent focus:ring-2 focus:ring-sky-500 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white"
                 required
               />
             </div>
 
-            <Button
-              type="submit"
-              variant="cta"
-              size="lg"
-              withArrow={true}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Sending...' : 'Submit'}
+            <Button type="submit" variant="cta" size="lg" withArrow disabled={isSubmitting}>
+              {isSubmitting ? 'Sending...' : 'Send message'}
             </Button>
           </form>
 
           <p className="mt-4 text-sm text-neutral-500 dark:text-neutral-400">
-            We'll follow up within 24 hours.
+            Custom builds. Hosting from {WEBSITE_LAUNCH.hostDisplay}.
           </p>
         </motion.div>
       </Container>

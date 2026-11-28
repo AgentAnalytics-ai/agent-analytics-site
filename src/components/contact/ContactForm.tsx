@@ -1,18 +1,33 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Container } from '../ui/Container';
 import { Section } from '../ui/Section';
 import Button from '../ui/Button';
-import { Card } from '../ui/Card';
 import { motion } from 'framer-motion';
 import { enterTransition } from '@/lib/motion';
-import {
-  ArrowRight,
-  Mail,
-  MapPin,
-  CheckCircle,
-} from 'lucide-react';
+import { CheckCircle, Mail, MapPin } from 'lucide-react';
+import { CALENDLY_LINKS } from '@/lib/constants';
+
+const OFFERINGS = [
+  { value: 'website', label: 'Website' },
+  { value: 'landing-lab', label: 'Landing pages' },
+  { value: 'gtm-engine', label: 'Growth workspace' },
+  { value: 'client-portal', label: 'Client portal' },
+  { value: 'hosting', label: 'Hosting' },
+  { value: 'other', label: 'Not sure yet' },
+] as const;
+
+const TIMELINES = [
+  { value: 'asap', label: 'ASAP' },
+  { value: '1-3-months', label: '1–3 months' },
+  { value: '3-6-months', label: '3–6 months' },
+  { value: 'exploring', label: 'Just exploring' },
+] as const;
+
+const inputClass =
+  'w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-neutral-600 dark:bg-neutral-800 dark:text-white';
 
 export function ContactForm() {
   const [formData, setFormData] = useState({
@@ -24,7 +39,6 @@ export function ContactForm() {
     message: '',
     timeline: '',
   });
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,358 +49,252 @@ export function ContactForm() {
     setError(null);
 
     try {
-      console.log('=== FORM SUBMISSION START ===');
-      console.log('Form data:', formData);
-
       const response = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, source: 'contact' }),
       });
-
-      console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
-
-      const result = await response.json();
-      console.log('Response data:', result);
-
+      const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(result.error || 'Failed to send message. Please try again.');
+        throw new Error(
+          (result as { error?: string }).error ||
+            'Failed to send message. Please try again.',
+        );
       }
-
-      console.log('=== FORM SUBMISSION SUCCESS ===');
       setIsSubmitted(true);
-
-      // Reset form after 5 seconds (increased from 3)
-      setTimeout(() => {
-        setIsSubmitted(false);
-        setFormData({
-          name: '',
-          email: '',
-          company: '',
-          phone: '',
-          service: '',
-          message: '',
-          timeline: '',
-        });
-      }, 5000); // Increased timeout
-    } catch (error) {
-      console.error('=== FORM SUBMISSION ERROR ===');
-      console.error('Error:', error);
+      setFormData({
+        name: '',
+        email: '',
+        company: '',
+        phone: '',
+        service: '',
+        message: '',
+        timeline: '',
+      });
+    } catch (err) {
       setError(
-        error instanceof Error
-          ? error.message
-          : 'Something went wrong. Please try again or contact us directly.'
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again or email us directly.',
       );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleMessageChange = (value: string) => {
-    setFormData(prev => ({ ...prev, message: value }));
+  const setField = (field: keyof typeof formData, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleServiceSelect = (service: string) => {
-    setFormData(prev => ({ ...prev, service }));
-  };
-
-  const handleTimelineSelect = (timeline: string) => {
-    setFormData(prev => ({ ...prev, timeline }));
-  };
-
-  const services = [
-    { value: 'ai-strategy', label: 'AI Strategy & Roadmapping' },
-    { value: 'custom-development', label: 'Custom AI Development' },
-    { value: 'implementation', label: 'AI Implementation & Training' },
-    { value: 'consultation', label: 'General Consultation' },
-    { value: 'other', label: 'Other' },
-  ];
-
-  const timelines = [
-    { value: 'asap', label: 'ASAP' },
-    { value: '1-3-months', label: '1-3 months' },
-    { value: '3-6-months', label: '3-6 months' },
-    { value: '6-plus-months', label: '6+ months' },
-    { value: 'exploring', label: 'Just exploring' },
-  ];
 
   return (
-    <Section spacing="xl" background="gray" className="relative overflow-hidden">
-      {/* Background Animations */}
-      <motion.div
-        className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.08),transparent_50%)] dark:bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.12),transparent_50%)]"
-        animate={{ 
-          scale: [1, 1.1, 1],
-          opacity: [0.3, 0.6, 0.3]
-        }}
-        transition={{ 
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      />
-      
-      <motion.div
-        className="absolute top-20 left-10 w-64 h-64 bg-blue-200/20 dark:bg-blue-600/8 rounded-full blur-3xl"
-        animate={{ 
-          x: [0, 30, 0],
-          y: [0, -20, 0],
-          rotate: [0, 180, 360]
-        }}
-        transition={{ 
-          duration: 12,
-          repeat: Infinity,
-          ease: "easeInOut"
-        }}
-      />
-      
-      <motion.div
-        className="absolute bottom-20 right-10 w-80 h-80 bg-slate-200/20 dark:bg-slate-600/8 rounded-full blur-3xl"
-        animate={{ 
-          x: [0, -25, 0],
-          y: [0, 30, 0],
-          rotate: [0, -180, -360]
-        }}
-        transition={{ 
-          duration: 15,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 2
-        }}
-      />
-      
-      <motion.div
-        className="absolute top-1/2 right-1/4 w-40 h-40 bg-gradient-to-br from-sky-300/15 to-blue-500/15 rounded-full blur-2xl"
-        animate={{ 
-          scale: [1, 1.3, 1],
-          opacity: [0.2, 0.5, 0.2]
-        }}
-        transition={{ 
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-          delay: 4
-        }}
-      />
-
+    <Section fit="viewport" background="gray" className="relative overflow-hidden">
       <Container className="relative z-10">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            className="mb-12 text-center"
-            initial={{ opacity: 0, y: 20 }}
+        <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] lg:items-center lg:gap-10">
+          <motion.aside
+            className="text-center lg:text-left"
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={enterTransition(0)}
           >
-            <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-6 tracking-tight">
-              Ready to Transform Your Business?
-            </h2>
-            <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
-              Tell us about your challenge and we'll craft a strategic
-              solution tailored to your business needs.
+            <p className="mb-2 font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">
+              Contact
             </p>
-          </motion.div>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-4xl">
+              Let’s talk
+            </h1>
+            <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400 lg:mx-0">
+              Tell us what you need. We reply within 24 hours.
+            </p>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Contact Information */}
-            <motion.div
-              initial={{ opacity: 0, x: -18 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={enterTransition(0.12)}
-            >
-              <h3 className="text-2xl font-bold text-neutral-900 mb-6 tracking-tight">
-                Get in Touch
-              </h3>
-              <p className="text-neutral-600 mb-8">
-                Ready to start your AI transformation? Let's discuss how we
-                can help you achieve your goals.
-              </p>
-
-              <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-blue-100 rounded-full">
-                    <Mail className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-neutral-900">Email</h4>
-                    <p className="text-blue-600">hello@agentanalyticsai.com</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-blue-100 rounded-full">
-                    <MapPin className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-neutral-900">Location</h4>
-                    <p className="text-blue-600">Remote-First</p>
-                  </div>
+            <div className="mt-6 space-y-4 text-left">
+              <div className="flex items-start gap-3">
+                <Mail className="mt-0.5 size-4 shrink-0 text-sky-600 dark:text-sky-400" />
+                <div>
+                  <p className="text-xs font-semibold text-neutral-900 dark:text-white">Email</p>
+                  <a
+                    href="mailto:hello@agentanalyticsai.com"
+                    className="text-sm text-sky-700 hover:underline dark:text-sky-400"
+                  >
+                    hello@agentanalyticsai.com
+                  </a>
                 </div>
               </div>
-            </motion.div>
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-sky-600 dark:text-sky-400" />
+                <div>
+                  <p className="text-xs font-semibold text-neutral-900 dark:text-white">
+                    Service area
+                  </p>
+                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                    Edmond &amp; Oklahoma City metro
+                  </p>
+                  <p className="mt-1 text-[11px] leading-snug text-neutral-400 dark:text-neutral-500">
+                    Mailing · 9905 S Pennsylvania Ave, STE A, OKC 73159
+                  </p>
+                </div>
+              </div>
+            </div>
 
-            {/* Contact Form */}
-            <motion.div
-              initial={{ opacity: 0, x: 18 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={enterTransition(0.22)}
-            >
-              <Card className="p-8">
-                {isSubmitted ? (
-                  <div className="text-center">
-                    <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <CheckCircle className="w-8 h-8 text-emerald-600" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-neutral-900 mb-2 tracking-tight">
-                      Message Sent!
-                    </h3>
-                    <p className="text-neutral-600">
-                      Thanks for reaching out. We'll get back to you within 24
-                      hours.
-                    </p>
+            <p className="mt-5 text-sm text-neutral-500">
+              Prefer a call?{' '}
+              <Link
+                href={CALENDLY_LINKS.talkStrategy}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-sky-700 hover:underline dark:text-sky-400"
+              >
+                Book 30 minutes
+              </Link>
+            </p>
+          </motion.aside>
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={enterTransition(0.1)}
+          >
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+              {isSubmitted ? (
+                <div className="py-6 text-center">
+                  <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/40">
+                    <CheckCircle className="size-6 text-emerald-600 dark:text-emerald-400" />
                   </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    {error && (
-                      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                        <p className="text-red-800">{error}</p>
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="name" className="block text-sm font-medium text-neutral-700 mb-2">
-                          Name *
-                        </label>
-                        <input
-                          type="text"
-                          id="name"
-                          value={formData.name}
-                          onChange={e => handleInputChange('name', e.target.value)}
-                          className="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="Your full name"
-                          required
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="email" className="block text-sm font-medium text-neutral-700 mb-2">
-                          Email *
-                        </label>
-                        <input
-                          type="email"
-                          id="email"
-                          value={formData.email}
-                          onChange={e => handleInputChange('email', e.target.value)}
-                          className="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="your.email@company.com"
-                          required
-                        />
-                      </div>
+                  <h2 className="font-display text-xl font-bold text-neutral-900 dark:text-white">
+                    Message sent
+                  </h2>
+                  <p className="mt-1.5 text-sm text-neutral-600 dark:text-neutral-400">
+                    We’ll reply within 24 hours.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsSubmitted(false)}
+                    className="mt-4 text-sm font-semibold text-sky-700 hover:underline dark:text-sky-400"
+                  >
+                    Send another
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-3.5">
+                  {error ? (
+                    <div className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200">
+                      {error}
                     </div>
+                  ) : null}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="company" className="block text-sm font-medium text-neutral-700 mb-2">
-                          Company
-                        </label>
-                        <input
-                          type="text"
-                          id="company"
-                          value={formData.company}
-                          onChange={e => handleInputChange('company', e.target.value)}
-                          className="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="Your company"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="phone" className="block text-sm font-medium text-neutral-700 mb-2">
-                          Phone
-                        </label>
-                        <input
-                          type="tel"
-                          id="phone"
-                          value={formData.phone}
-                          onChange={e => handleInputChange('phone', e.target.value)}
-                          className="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          placeholder="Your phone number"
-                        />
-                      </div>
-                    </div>
-
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="service" className="block text-sm font-medium text-neutral-700 mb-2">
-                        Service Interest
+                      <label htmlFor="name" className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                        Name *
+                      </label>
+                      <input
+                        id="name"
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={(e) => setField('name', e.target.value)}
+                        className={inputClass}
+                        placeholder="Your name"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="email" className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                        Email *
+                      </label>
+                      <input
+                        id="email"
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setField('email', e.target.value)}
+                        className={inputClass}
+                        placeholder="you@company.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="company" className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                        Company
+                      </label>
+                      <input
+                        id="company"
+                        type="text"
+                        value={formData.company}
+                        onChange={(e) => setField('company', e.target.value)}
+                        className={inputClass}
+                        placeholder="Optional"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="service" className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                        Interest
                       </label>
                       <select
                         id="service"
                         value={formData.service}
-                        onChange={e => handleServiceSelect(e.target.value)}
-                        className="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        onChange={(e) => setField('service', e.target.value)}
+                        className={inputClass}
                       >
-                        <option value="">Select a service</option>
-                        {services.map(service => (
-                          <option key={service.value} value={service.value}>
-                            {service.label}
+                        <option value="">Select…</option>
+                        {OFFERINGS.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
                           </option>
                         ))}
                       </select>
                     </div>
+                  </div>
 
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto]">
                     <div>
-                      <label htmlFor="message" className="block text-sm font-medium text-neutral-700 mb-2">
-                        Describe Your Challenge *
+                      <label htmlFor="message" className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                        What do you need? *
                       </label>
                       <textarea
                         id="message"
-                        name="message"
-                        rows={6}
-                        className="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                        placeholder="Describe the problem you're trying to solve and what you hope to achieve..."
-                        value={formData.message}
-                        onChange={e => handleMessageChange(e.target.value)}
                         required
+                        rows={3}
+                        value={formData.message}
+                        onChange={(e) => setField('message', e.target.value)}
+                        className={`${inputClass} resize-none`}
+                        placeholder="Website, landings, portal…"
                       />
                     </div>
-
-                    <div>
-                      <label htmlFor="timeline" className="block text-sm font-medium text-neutral-700 mb-2">
+                    <div className="sm:w-40">
+                      <label htmlFor="timeline" className="mb-1 block text-xs font-medium text-neutral-700 dark:text-neutral-300">
                         Timeline
                       </label>
                       <select
                         id="timeline"
                         value={formData.timeline}
-                        onChange={e => handleTimelineSelect(e.target.value)}
-                        className="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        onChange={(e) => setField('timeline', e.target.value)}
+                        className={inputClass}
                       >
-                        <option value="">Select timeline</option>
-                        {timelines.map(timeline => (
-                          <option key={timeline.value} value={timeline.value}>
-                            {timeline.label}
+                        <option value="">Select…</option>
+                        {TIMELINES.map((t) => (
+                          <option key={t.value} value={t.value}>
+                            {t.label}
                           </option>
                         ))}
                       </select>
                     </div>
+                  </div>
 
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="lg"
-                      disabled={isSubmitting}
-                      className="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 border-0 shadow-lg hover:shadow-xl"
-                    >
-                      {isSubmitting ? 'Sending...' : 'Send Message'}
-                    </Button>
-                  </form>
-                )}
-              </Card>
-            </motion.div>
-          </div>
+                  <Button
+                    type="submit"
+                    variant="cta"
+                    size="md"
+                    withArrow
+                    disabled={isSubmitting}
+                    className="w-full !transform-none hover:!scale-100"
+                  >
+                    {isSubmitting ? 'Sending…' : 'Send message'}
+                  </Button>
+                </form>
+              )}
+            </div>
+          </motion.div>
         </div>
       </Container>
     </Section>

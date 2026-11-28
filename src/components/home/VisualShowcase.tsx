@@ -6,19 +6,13 @@ import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motio
 import { fadeUpReveal, fadeUpStagger } from '@/lib/motion';
 import { Container } from '../ui/Container';
 import { Section } from '../ui/Section';
-import {
-  Globe,
-  FileText,
-  Zap,
-  Brain,
-  Users,
-  CreditCard,
-  TrendingUp,
-  Activity,
-  Clock,
-  LucideIcon,
-} from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { OFFERINGS, type OfferingSlug } from '@/data/offerings';
+import { BrandMark } from '@/components/ui/BrandMark';
+import { BrandKitIcon } from '@/components/ui/BrandKitIcon';
+import { AmbientField } from '@/components/ui/AmbientField';
+import { SiteStudioAiVisual } from '@/components/home/SiteStudioAiVisual';
+import type { BrandKitSlug } from '@/data/brandKit';
 
 /**
  * One lane = one job-to-be-done. Cards use a hook only; the panel carries fit, outcome, and plays—no shared sentences between layers.
@@ -38,39 +32,16 @@ interface ShowcaseLane {
   previewCaption: string;
   /** Offerings bridge: tooltip context per link slug. */
   offeringRefs: readonly { slug: OfferingSlug; context: string }[];
-  icon: LucideIcon;
+  /** Recraft brand-kit plate (not Lucide). */
+  kit: BrandKitSlug;
   connections: string[];
   /** Concrete micro-plays; avoid echoing `outcome` verbatim. */
   plays: string[];
 }
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      stiffness: 100,
-      damping: 15,
-    },
-  },
-};
-
 export function VisualShowcase() {
   const [hoveredProduct, setHoveredProduct] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<string>('portals');
-  const [dashboardData, setDashboardData] = useState<any>({});
   const containerRef = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -95,253 +66,318 @@ export function VisualShowcase() {
   const lanes: ShowcaseLane[] = [
     {
       id: 'portals',
-      category: 'Client portals',
-      cardHook: 'Contracts, invoices, tickets—one signed-in lane.',
-      fit: 'Renewals and receipts are living in email instead of governed access.',
-      outcome: 'Self‑serve workflows; signatures and billing events reconcile cleanly.',
-      deliveryNote: 'Ship identity · audit trails · roles before pixel polish.',
-      previewCaption: 'Sample throughput only.',
+      category: 'Client portal',
+      cardHook: 'Status, files, invoices—signed in.',
+      fit: 'Clients chase updates in email instead of one login.',
+      outcome: 'Clients self-serve. You keep a clear trail.',
+      deliveryNote: 'Your brand on the login—roles and files scoped cleanly.',
+      previewCaption: 'Portal workspace',
       offeringRefs: [
         { slug: 'client-portal', context: 'Primary quote for authenticated client tools.' },
         { slug: 'website', context: 'Public capture often launches alongside heavier portal work.' },
       ],
-      icon: FileText,
+      kit: 'portal',
       connections: ['CRM', 'Payments', 'Identity', 'Storage'],
       plays: ['Countersign kicks billing + CRM.', 'Billing updates without tickets.', 'SLA case visible to the client'],
     },
     {
       id: 'sales',
-      category: 'Pipeline & RevOps',
-      cardHook: 'Stages, transcripts, handoffs—without spreadsheet theater.',
-      fit: 'Pipeline truth is split across CRM, calendar, and notes.',
-      outcome: 'Instrumented exits; forecasts earn the number.',
-      deliveryNote: 'Measure aging before branching nurture automation.',
-      previewCaption: 'Sample motion only.',
+      category: 'Pipeline',
+      cardHook: 'Stages and owners—one board.',
+      fit: 'Deals live in CRM, calendar, and notes at once.',
+      outcome: 'One board from site form to won.',
+      deliveryNote: 'Same customer record the site already captured.',
+      previewCaption: 'Pipeline board',
       offeringRefs: [
-        { slug: 'landing-lab', context: 'Campaign landings + measurement.' },
-        { slug: 'gtm-engine', context: 'Handoffs beside the cockpit.' },
+        { slug: 'landing-lab', context: 'Landing pages + measurement.' },
+        { slug: 'gtm-engine', context: 'Handoffs beside the workspace.' },
       ],
-      icon: Zap,
+      kit: 'funnel',
       connections: ['CRM', 'Email', 'Calendar', 'Dialer API'],
       plays: ['Form → scored owner in SLA.', 'Transcript feeds implementation.', 'Demo no‑show branches itself'],
     },
     {
       id: 'applications',
-      category: 'Websites & custom apps',
-      cardHook: 'Public pages + authenticated tools sharing one backbone.',
-      fit: 'Marketers need velocity; ops need guarded workflows.',
-      outcome: 'One design system · typed integrations · sane releases.',
-      deliveryNote: 'Split marketer blocks from application logic.',
-      previewCaption: 'Sample health snapshot.',
+      category: 'Site studio',
+      cardHook: 'Edit the site when the offer changes.',
+      fit: 'Marketing waits on tickets while product and pricing move.',
+      outcome: 'Update the page—approve, then publish.',
+      deliveryNote: 'Your site stays current as the market moves.',
+      previewCaption: 'Design with AI',
       offeringRefs: [
         { slug: 'website', context: 'Public marketing surfaces.' },
         { slug: 'client-portal', context: 'Signed-in tooling & vendor rooms.' },
       ],
-      icon: Globe,
+      kit: 'website',
       connections: ['Edge CDN', 'APIs', 'Auth', 'Analytics'],
       plays: ['Structural authoring vs hardened shell.', 'Schema‑checked forms.', 'Flags carve releases by cohort'],
     },
     {
       id: 'agents',
-      category: 'Workflow agents',
-      cardHook: 'Triage · route · summarize—humans approve the brittle paths.',
-      fit: 'Repetitive work leaks across consoles; noise hides real escalation.',
-      outcome: 'Clean queues · receipts · rollback when outliers spike.',
-      deliveryNote: 'SLA + checkpoints first—widen autonomy with proof.',
-      previewCaption: 'Sample runs · illustrative.',
+      category: 'Books',
+      cardHook: 'Quote accepted → invoice paid.',
+      fit: 'Finance rebuilds what sales already closed elsewhere.',
+      outcome: 'Accepted quote becomes the invoice—same record.',
+      deliveryNote: 'Books follow the pipeline, not a spreadsheet cleanup.',
+      previewCaption: 'Books · growth',
       offeringRefs: [
-        { slug: 'gtm-engine', context: 'Queues + approvals with the cockpit.' },
-        { slug: 'landing-lab', context: 'Fast iterate loops beside landings.' },
+        { slug: 'gtm-engine', context: 'Pipeline handoffs into finance.' },
+        { slug: 'client-portal', context: 'Client-facing invoices & files.' },
       ],
-      icon: Brain,
-      connections: ['Mailbox', 'Queue', 'Vector store', 'Webhooks'],
-      plays: ['Classify + page only above threshold.', 'Idempotent retries with alerts.', 'Playbooks promote after approvals'],
+      kit: 'check',
+      connections: ['Quotes', 'Invoices', 'CRM', 'Bank'],
+      plays: ['Accept quote → invoice.', 'Paid status syncs to portal.', 'Growth reads from collections'],
     },
   ];
 
   const currentLane = lanes.find((p) => p.id === selectedProduct) || lanes[0];
 
-  /** Lightweight “bam”—two twitching numbers + two feed lines only. */
-  useEffect(() => {
-    function pulse() {
-      if (selectedProduct === 'portals') {
-        setDashboardData({
-          n1: Math.floor(Math.random() * 42) + 158,
-          n2: Math.floor(Math.random() * 14) + 33,
-          feed: [
-            { title: 'Countersign posted', meta: 'Invoice run queued', tag: 'now' },
-            { title: 'SLA case visible', meta: 'Client · renewal block', tag: '2m' },
-          ],
-        });
-      } else if (selectedProduct === 'sales') {
-        setDashboardData({
-          n1: Math.floor(Math.random() * 28) + 128,
-          n2: Math.floor(Math.random() * 7) + 21,
-          feed: [
-            { title: 'Demo → implementation', meta: 'Transcript + scope packet', tag: 'now' },
-            { title: 'Stage exit met', meta: 'Qualified → technical win', tag: '6m' },
-          ],
-        });
-      } else if (selectedProduct === 'applications') {
-        setDashboardData({
-          n1: Math.floor(Math.random() * 4) + 97,
-          n2: Math.floor(Math.random() * 4) + 11,
-          feed: [
-            { title: 'Edge deploy', meta: 'Marketing rail · cache warm', tag: 'now' },
-            { title: 'Auth path trace', meta: 'Tenant session · clean', tag: '4m' },
-          ],
-        });
-      } else {
-        setDashboardData({
-          n1: Math.floor(Math.random() * 220) + 880,
-          n2: Math.floor(Math.random() * 5) + 11,
-          feed: [
-            { title: 'Sync replay OK', meta: 'CRM → billing · idempotent', tag: 'now' },
-            { title: 'Human checkpoint', meta: 'Above SLA · flagged', tag: '1m' },
-          ],
-        });
-      }
-    }
-    pulse();
-    const interval = setInterval(pulse, 2600);
-    return () => clearInterval(interval);
-  }, [selectedProduct]);
-
-  const renderMomentumPulse = () => {
-    const d = dashboardData as {
-      n1?: number;
-      n2?: number;
-      feed?: { title: string; meta: string; tag: string }[];
-    };
-
-    const stat = (
-      label: string,
-      value: number | string,
-      Icon: LucideIcon,
-      sub?: string,
-    ) => (
-      <motion.div
-        variants={itemVariants}
-        className="rounded-2xl border border-neutral-200/80 bg-white p-4 shadow-sm ring-1 ring-black/[0.02] dark:border-neutral-800 dark:bg-neutral-950 dark:ring-white/[0.05]"
-      >
-        <Icon className="mb-2 size-4 text-sky-500/70 dark:text-sky-400/80" aria-hidden />
-        <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">{label}</p>
-        <motion.p
-          key={String(value)}
-          initial={{ scale: 1.06 }}
-          animate={{ scale: 1 }}
-          className="mt-2 font-display text-2xl font-bold tabular-nums tracking-tight text-neutral-900 dark:text-white md:text-[1.75rem]"
-        >
-          {value}
-          {sub ?? ''}
-        </motion.p>
-      </motion.div>
-    );
-
-    const feedItems = (d.feed ?? []).slice(0, 2);
-
+  /** Composed dashboard mocks — real charts/labels, locked values (no flicker). */
+  const renderRoomVisual = () => {
     return (
       <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="flex h-full min-h-[240px] flex-col p-5 md:p-6"
+        key={selectedProduct}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="flex h-full min-h-[148px] flex-col p-2.5 sm:min-h-[160px] sm:p-3 lg:min-h-[180px] lg:p-4"
       >
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500">
-          {currentLane.previewCaption}
-        </p>
-
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          {selectedProduct === 'portals' && (
-            <>
-              {stat('Active sessions', d.n1 ?? 172, Users)}
-              {stat('Payments cleared', d.n2 ?? 38, CreditCard)}
-            </>
-          )}
-          {selectedProduct === 'sales' && (
-            <>
-              {stat('Touches today', d.n1 ?? 142, Zap)}
-              {stat('Handshake ready', d.n2 ?? 26, TrendingUp, '%')}
-            </>
-          )}
-          {selectedProduct === 'applications' && (
-            <>
-              {stat('Route health', d.n1 ?? 98, Activity, '%')}
-              {stat('Shipped this mo.', d.n2 ?? 12, Globe)}
-            </>
-          )}
-          {selectedProduct === 'agents' && (
-            <>
-              {stat('Runs today', d.n1 ?? 1040, Activity)}
-              {stat('Queued for human', d.n2 ?? 14, Brain)}
-            </>
-          )}
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400 dark:text-neutral-500">
+            {currentLane.previewCaption}
+          </p>
+          <span className="rounded-full border border-neutral-200 bg-white px-2 py-0.5 text-[9px] font-medium text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400">
+            Sample
+          </span>
         </div>
 
-        <motion.div
-          variants={itemVariants}
-          className="mt-5 rounded-2xl border border-neutral-200/80 bg-gradient-to-b from-white to-neutral-50/80 p-3.5 dark:border-neutral-800 dark:from-neutral-950 dark:to-neutral-900/80"
-        >
-          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-neutral-100 pb-2 dark:border-neutral-800">
-            <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
-              Live-ish
-            </span>
-          </div>
-          <div className="space-y-2.5">
-            {feedItems.map((row) => (
-              <div key={row.title + row.meta} className="flex items-center justify-between gap-2 rounded-lg bg-white/80 px-2.5 py-2 dark:bg-neutral-950/60">
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold leading-tight text-neutral-900 dark:text-white">{row.title}</p>
-                  <p className="truncate text-[10px] text-neutral-500 dark:text-neutral-400">{row.meta}</p>
+        {selectedProduct === 'portals' && (
+          <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
+              <div className="flex items-center gap-2">
+                <BrandKitIcon name="portal" size="sm" className="rounded-md" />
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-900">Your brand · Portal</p>
+                  <p className="text-[9px] text-slate-400">Signed in</p>
                 </div>
-                <span className="shrink-0 rounded-md bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums text-sky-700 dark:bg-sky-500/15 dark:text-sky-400">
-                  {row.tag}
+              </div>
+              <span className="flex size-6 items-center justify-center rounded-full bg-[#101c37] text-[8px] font-bold text-white">
+                J
+              </span>
+            </div>
+            <div className="grid flex-1 grid-cols-[4.5rem_1fr] bg-slate-50/60">
+              <aside className="border-r border-slate-100 bg-white p-2">
+                {['Home', 'Files', 'Pay'].map((l, i) => (
+                  <p
+                    key={l}
+                    className={`rounded-md px-1.5 py-1 text-[9px] font-medium ${
+                      i === 0 ? 'bg-sky-50 text-sky-800' : 'text-slate-400'
+                    }`}
+                  >
+                    {l}
+                  </p>
+                ))}
+              </aside>
+              <div className="p-3">
+                <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+                  Overview
+                </p>
+                <p className="mt-1 font-display text-sm font-bold text-slate-900">Renewal ready</p>
+                <div className="mt-2 rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
+                  <p className="text-[10px] font-semibold text-slate-800">MSA · countersign</p>
+                  <p className="mt-0.5 text-[9px] text-slate-500">Invoice paired · one place</p>
+                  <span className="mt-2 inline-flex rounded-full bg-[#101c37] px-2.5 py-1 text-[9px] font-semibold text-white">
+                    Open
+                  </span>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-1.5">
+                  <div className="rounded-lg bg-white px-2 py-1.5 ring-1 ring-slate-100">
+                    <p className="text-[8px] text-slate-400">Invoices</p>
+                    <p className="text-[10px] font-semibold text-emerald-700">Paid</p>
+                  </div>
+                  <div className="rounded-lg bg-white px-2 py-1.5 ring-1 ring-slate-100">
+                    <p className="text-[8px] text-slate-400">Files</p>
+                    <p className="text-[10px] font-semibold text-slate-800">12</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {selectedProduct === 'sales' && (
+          <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+            <div className="flex items-center justify-between border-b border-white/10 bg-[#101c37] px-3 py-2.5">
+              <div className="flex items-center gap-2">
+                <BrandKitIcon name="funnel" size="sm" className="rounded-md" />
+                <div>
+                  <p className="text-[11px] font-semibold text-white">Pipeline</p>
+                  <p className="text-[9px] text-sky-200/70">Site form → owner → stage</p>
+                </div>
+              </div>
+              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[9px] font-semibold text-emerald-300">
+                Live
+              </span>
+            </div>
+            {/* Dollars in motion — readable without a rate */}
+            <div className="border-b border-slate-100 bg-slate-50/90 px-3 py-2.5">
+              <div className="mb-1.5 flex items-baseline justify-between">
+                <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+                  In motion
+                </p>
+                <p className="font-display text-lg font-bold tabular-nums text-[#101c37]">$56.2k</p>
+              </div>
+              <div className="flex h-2 overflow-hidden rounded-full bg-slate-200/80" aria-hidden>
+                <span className="w-[30%] bg-sky-500" />
+                <span className="w-[38%] bg-sky-300" />
+                <span className="w-[32%] bg-emerald-500" />
+              </div>
+              <div className="mt-1.5 flex justify-between text-[9px] font-medium text-slate-500">
+                <span className="flex items-center gap-1">
+                  <span className="size-1.5 rounded-full bg-sky-500" aria-hidden />
+                  New $16.7k
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="size-1.5 rounded-full bg-sky-300" aria-hidden />
+                  Demo $21.5k
+                </span>
+                <span className="flex items-center gap-1 text-emerald-700">
+                  <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
+                  Won $18k
                 </span>
               </div>
-            ))}
+            </div>
+            <div className="grid flex-1 grid-cols-3 gap-2 bg-slate-50/40 p-3">
+              {[
+                {
+                  stage: 'New',
+                  accent: 'bg-sky-500',
+                  deals: [
+                    { name: 'Helix', value: '$8.2k', who: 'A' },
+                    { name: 'Orbit', value: '$3.1k', who: 'M' },
+                    { name: 'Cove', value: '$5.4k', who: 'A' },
+                  ],
+                },
+                {
+                  stage: 'Demo',
+                  accent: 'bg-sky-300',
+                  deals: [
+                    { name: 'Brightline', value: '$12k', who: 'G' },
+                    { name: 'North', value: '$9.5k', who: 'M' },
+                  ],
+                },
+                {
+                  stage: 'Won',
+                  accent: 'bg-emerald-500',
+                  deals: [{ name: 'Summit', value: '$18k', who: 'G' }],
+                },
+              ].map((col) => (
+                <div
+                  key={col.stage}
+                  className="min-w-0 overflow-hidden rounded-xl bg-white ring-1 ring-slate-200/80"
+                >
+                  <div className="flex items-center gap-1.5 border-b border-slate-100 bg-slate-50/90 px-2 py-1.5">
+                    <span className={`size-1.5 shrink-0 rounded-full ${col.accent}`} aria-hidden />
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-[#101c37]">
+                      {col.stage}
+                    </p>
+                  </div>
+                  <div className="space-y-1.5 p-1.5">
+                    {col.deals.map((d) => (
+                      <div
+                        key={d.name}
+                        className="rounded-lg border-l-2 border-[#101c37] bg-slate-50 px-2 py-1.5"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-[#101c37] text-[7px] font-bold text-white">
+                            {d.who}
+                          </span>
+                          <span className="min-w-0 truncate text-[10px] font-semibold text-slate-800">
+                            {d.name}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 font-display text-[11px] font-bold tabular-nums text-[#101c37]">
+                          {d.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-        </motion.div>
+        )}
+
+        {selectedProduct === 'applications' && (
+          <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-3 py-2.5">
+              <div className="flex items-center gap-2">
+                <BrandKitIcon name="website" size="sm" className="rounded-md" />
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-900">Site studio</p>
+                  <p className="text-[9px] text-slate-400">Design with AI · visual</p>
+                </div>
+              </div>
+              <span className="flex size-6 items-center justify-center rounded-full bg-[#101c37] text-[8px] font-bold text-white">
+                G
+              </span>
+            </div>
+            <SiteStudioAiVisual />
+          </div>
+        )}
+
+        {selectedProduct === 'agents' && (
+          <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
+              <div className="flex items-center gap-2">
+                <BrandKitIcon name="check" size="sm" className="rounded-md" />
+                <div>
+                  <p className="text-[11px] font-semibold text-slate-900">Books</p>
+                  <p className="text-[9px] text-slate-400">Quote accepted → invoice paid</p>
+                </div>
+              </div>
+              <span className="text-[10px] font-semibold text-emerald-700">+24%</span>
+            </div>
+            <div className="flex flex-1 flex-col p-3">
+              <p className="font-display text-xl font-bold tabular-nums text-slate-900">$18.4k</p>
+              <p className="text-[10px] text-slate-400">Collected · last 6 months</p>
+              <div className="mt-3 flex flex-1 items-end gap-1.5" aria-hidden>
+                {[32, 40, 38, 52, 68, 86].map((h, i) => (
+                  <div
+                    key={i}
+                    className="flex-1 rounded-t-md bg-sky-500/90"
+                    style={{ height: `${h}%`, minHeight: 10 }}
+                  />
+                ))}
+              </div>
+              <div className="mt-3 flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2">
+                <span className="text-[11px] font-medium text-slate-700">Invoice #1842</span>
+                <span className="text-[11px] font-semibold text-emerald-700">Paid</span>
+              </div>
+            </div>
+          </div>
+        )}
       </motion.div>
     );
   };
 
   return (
-    <Section spacing="xl" background="gray" className="relative overflow-hidden">
-      {/* Dynamic gradient background */}
+    <Section fit="viewport" background="white" id="what-we-build" className="relative overflow-hidden">
+      <AmbientField mood="sky" />
+      {/* Soft pointer wash — sits above atmosphere */}
       <motion.div
-        className="absolute inset-0 opacity-30 dark:opacity-20 pointer-events-none"
+        className="pointer-events-none absolute inset-0 z-[1] opacity-30 dark:opacity-20"
         style={{
           background: `radial-gradient(800px circle at ${x}px ${y}px, rgba(59, 130, 246, 0.1), transparent 70%)`,
         }}
       />
 
-      <Container className="relative z-10">
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <motion.div {...fadeUpReveal()} className="mb-10 text-center md:mb-14">
-            <p className="mx-auto mb-3 font-display text-[10px] font-semibold uppercase tracking-[0.22em] text-sky-600 dark:text-sky-400 sm:text-[11px]">
-              How builds show up
-            </p>
-            <h2 className="text-balance font-display text-3xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-4xl md:text-5xl">
-              Four common<span className="text-neutral-500 dark:text-neutral-400"> shapes of work.</span>
+      <Container className="relative z-[2]">
+        <div className="mx-auto max-w-7xl">
+          <motion.div {...fadeUpReveal()} className="mb-5 text-center lg:mb-6">
+            <h2 className="text-balance font-display text-2xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-3xl lg:text-4xl">
+              What we build
             </h2>
-            <p className="mx-auto mt-4 max-w-lg text-sm text-neutral-600 dark:text-neutral-400 md:text-base">
-              Choose a category for context—sample activity beside it is illustrative. Scope, pricing, and full previews stay on Offerings.
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <Link
-                href="/offerings"
-                className="inline-flex rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 shadow-sm transition hover:border-sky-300 hover:text-sky-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:border-sky-600 dark:hover:text-sky-400"
-              >
-                See Offerings
-              </Link>
-              <Link
-                href="/client-offerings-2026.html"
-                className="inline-flex rounded-full border border-transparent bg-neutral-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
-              >
-                One-page overview
-              </Link>
-            </div>
           </motion.div>
 
           {/* Dashboard Container */}
@@ -349,94 +385,86 @@ export function VisualShowcase() {
             {/* Main Dashboard Card */}
             <motion.div
               {...fadeUpReveal({ delay: 0.12, y: 24 })}
-              className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-2xl shadow-neutral-900/[0.06] ring-1 ring-black/[0.03] dark:border-neutral-800/80 dark:bg-neutral-900 dark:shadow-neutral-950/50 dark:ring-white/[0.05]"
+              className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-xl shadow-neutral-900/[0.06] ring-1 ring-black/[0.03] sm:rounded-3xl sm:shadow-2xl dark:border-neutral-800/80 dark:bg-neutral-900 dark:shadow-neutral-950/50 dark:ring-white/[0.05]"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#101c37] px-5 py-3.5 md:px-8">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex shrink-0 gap-1" aria-hidden>
+              <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#101c37] px-3 py-2.5 sm:gap-3 sm:px-4 md:px-5">
+                <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+                  <span className="hidden shrink-0 gap-1 sm:flex" aria-hidden>
                     <span className="size-2 rounded-full bg-slate-500/90" />
                     <span className="size-2 rounded-full bg-slate-500/90" />
                     <span className="size-2 rounded-full bg-slate-500/90" />
                   </span>
-                  <span className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-sky-200/95">
-                    Agent Analytics · build preview
+                  <BrandMark variant="mark" size="sm" inkPlate={false} />
+                  <BrandMark
+                    variant="wordmark"
+                    size="xs"
+                    className="hidden max-w-[7.5rem] sm:block"
+                  />
+                  <span className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-sky-200/95 sm:hidden">
+                    Agent Analytics
+                  </span>
+                  <span className="hidden truncate text-[10px] font-medium uppercase tracking-[0.12em] text-sky-200/70 md:inline">
+                    · one system
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5 text-[10px] font-medium uppercase tracking-wider text-sky-200/70">
                   <Clock className="size-3 opacity-80" aria-hidden />
-                  Sample
+                  <span className="sm:hidden">Live</span>
+                  <span className="hidden sm:inline">Connected</span>
                 </div>
               </div>
 
               {/* Product Cards Grid */}
-              <div className="bg-[radial-gradient(ellipse_90%_60%_at_50%_-20%,rgba(224,242,254,0.45)_0%,transparent_55%)] p-5 dark:bg-[radial-gradient(ellipse_90%_50%_at_50%_-15%,rgba(56,189,248,0.07)_0%,transparent_50%)] md:p-8">
-                <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+              <div className="bg-[radial-gradient(ellipse_90%_60%_at_50%_-20%,rgba(224,242,254,0.45)_0%,transparent_55%)] p-2 sm:p-3 lg:p-3.5">
+                <div className="mb-2 grid grid-cols-2 gap-1.5 sm:mb-2.5 sm:gap-2 md:grid-cols-4 lg:mb-3">
                   {lanes.map((lane, index) => {
-                    const Icon = lane.icon;
                     const isHovered = hoveredProduct === lane.id;
                     const isSelected = selectedProduct === lane.id;
 
                     return (
                       <motion.button
                         key={lane.id}
+                        type="button"
                         {...fadeUpStagger(index, 0.06, 0.095)}
                         onMouseEnter={() => setHoveredProduct(lane.id)}
                         onMouseLeave={() => setHoveredProduct(null)}
                         onClick={() => setSelectedProduct(lane.id)}
-                        className="relative group text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 rounded-2xl"
+                        className="group relative rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
                       >
                         <motion.div
-                          whileHover={{ scale: 1.02, y: -4 }}
+                          whileHover={{ scale: 1.01, y: -2 }}
                           whileTap={{ scale: 0.98 }}
-                            className={`
-                            relative rounded-2xl border-2 p-4 transition-all duration-300 ease-out sm:p-5
-                            ${isSelected 
-                              ? 'border-[#101c37] bg-[#101c37] shadow-lg shadow-slate-900/25 dark:border-sky-500/40 dark:bg-neutral-950 dark:shadow-sky-950/40 dark:ring-1 dark:ring-sky-500/20' 
-                              : 'border-neutral-200/90 bg-white/95 dark:border-neutral-800 dark:bg-neutral-900/70 hover:border-sky-300/60 dark:hover:border-sky-700/50'
+                          className={`
+                            relative rounded-xl border-2 p-2 transition-all duration-300 ease-out sm:p-2.5 md:p-3
+                            ${isSelected
+                              ? 'border-[#101c37] bg-slate-50 shadow-md shadow-[#101c37]/10 ring-1 ring-[#101c37]/10 dark:border-sky-500/50 dark:bg-sky-950/40'
+                              : 'border-neutral-200/90 bg-white/95 hover:border-sky-300/60 dark:border-neutral-800 dark:bg-neutral-900/70'
                             }
                           `}
                         >
-                          <div className="relative z-10">
+                          <div className="relative z-10 flex items-start gap-1.5 sm:gap-2">
                             <motion.div
-                              animate={{ 
-                                scale: isHovered || isSelected ? 1.08 : 1,
-                                rotate: isHovered ? [0, -5, 5, 0] : 0,
-                              }}
+                              animate={{ scale: isHovered || isSelected ? 1.04 : 1 }}
                               transition={{ duration: 0.3 }}
-                              className={`mb-2.5 inline-flex rounded-xl p-2.5 ${
-                                isSelected 
-                                  ? 'bg-white/15 dark:bg-sky-950/50' 
-                                  : 'bg-sky-50 dark:bg-sky-950/40'
-                              }`}
+                              className="inline-flex shrink-0 overflow-hidden rounded-lg shadow-sm shadow-neutral-900/10"
                             >
-                              <Icon className={`size-5 ${
-                                isSelected 
-                                  ? 'text-white dark:text-sky-300' 
-                                  : 'text-sky-600 dark:text-sky-400'
-                              }`} />
+                              <BrandKitIcon name={lane.kit} size="sm" />
                             </motion.div>
-
-                            <h3 className={`font-display text-sm font-bold leading-snug tracking-tight sm:text-base ${
-                              isSelected 
-                                ? 'text-white dark:text-white' 
-                                : 'text-neutral-900 dark:text-white'
-                            }`}>
-                              {lane.category}
-                            </h3>
-                            <p className={`mt-1.5 line-clamp-1 text-[11px] leading-snug sm:line-clamp-2 ${
-                              isSelected 
-                                ? 'text-white/75 dark:text-neutral-400' 
-                                : 'text-neutral-500 dark:text-neutral-400'
-                            }`}>
-                              {lane.cardHook}
-                            </p>
+                            <div className="min-w-0">
+                              <h3 className="truncate font-display text-[12px] font-bold leading-snug tracking-tight text-neutral-900 sm:text-[13px] dark:text-white">
+                                {lane.category}
+                              </h3>
+                              <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-neutral-500 dark:text-neutral-400">
+                                {lane.cardHook}
+                              </p>
+                            </div>
                           </div>
 
                           {isSelected && (
                             <motion.div
-                              initial={{ scale: 0, rotate: -180 }}
-                              animate={{ scale: 1, rotate: 0 }}
-                              className="absolute right-3 top-3 size-2.5 rounded-full bg-white shadow-lg ring-2 ring-white/40 dark:bg-sky-400 dark:ring-sky-400/50"
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              className="absolute right-1.5 top-1.5 size-2 rounded-full bg-[#101c37] ring-2 ring-[#101c37]/20 sm:right-2 sm:top-2 dark:bg-sky-400"
                             />
                           )}
                         </motion.div>
@@ -457,79 +485,63 @@ export function VisualShowcase() {
                   >
                     <div className="overflow-hidden rounded-2xl border border-neutral-200/70 bg-white shadow-lg shadow-neutral-900/[0.04] dark:border-neutral-800/70 dark:bg-neutral-950">
                       <div className="grid gap-0 md:grid-cols-2 md:divide-x md:divide-neutral-200/80 dark:md:divide-neutral-800/80">
-                        {/* Pulse first on phones */}
+                        {/* Visual preview first on phones */}
                         <div className="order-1 md:order-2 border-b border-neutral-200/80 bg-gradient-to-b from-neutral-50 to-neutral-50/30 dark:border-neutral-800/80 dark:from-neutral-900/95 dark:to-neutral-950 md:border-b-0">
-                          {renderMomentumPulse()}
+                          {renderRoomVisual()}
                         </div>
 
-                        <div className="order-2 space-y-5 p-6 md:order-1 md:p-8">
-                          <div className="flex items-start gap-3">
-                            <div className="rounded-2xl bg-[#101c37] p-3 shadow-inner ring-2 ring-black/10 dark:ring-white/15">
-                              <currentLane.icon className="size-6 text-white" />
+                        <div className="order-2 space-y-2.5 p-3.5 sm:space-y-3 sm:p-4 md:order-1 md:p-5 lg:space-y-3.5">
+                          <div className="flex items-start gap-2.5">
+                            <div className="shrink-0 overflow-hidden rounded-xl shadow-md shadow-neutral-900/15 ring-1 ring-black/10 dark:ring-white/10">
+                              <BrandKitIcon name={currentLane.kit} size="md" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <h3 className="font-display text-xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-2xl">
+                              <h3 className="font-display text-base font-bold tracking-tight text-neutral-900 sm:text-lg dark:text-white lg:text-xl">
                                 {currentLane.category}
                               </h3>
-                              <p className="mt-1 text-xs leading-snug text-sky-700 dark:text-sky-400/90">{currentLane.deliveryNote}</p>
+                              <p className="mt-0.5 text-[11px] leading-snug text-sky-700 sm:text-xs dark:text-sky-400/90">
+                                {currentLane.deliveryNote}
+                              </p>
                             </div>
                           </div>
 
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/80 p-4 dark:border-neutral-800 dark:bg-neutral-900/50">
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/80 p-2.5 sm:p-3 dark:border-neutral-800 dark:bg-neutral-900/50">
                               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400 dark:text-neutral-500">
                                 Typical signal
                               </p>
-                              <p className="mt-2 text-sm font-medium leading-snug text-neutral-800 dark:text-neutral-200">{currentLane.fit}</p>
+                              <p className="mt-1.5 text-[12px] font-medium leading-snug text-neutral-800 sm:text-[13px] dark:text-neutral-200">
+                                {currentLane.fit}
+                              </p>
                             </div>
-                            <div className="rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50/90 to-white p-4 dark:border-sky-900/35 dark:from-sky-950/20 dark:to-neutral-950">
+                            <div className="rounded-xl border border-sky-100 bg-gradient-to-br from-sky-50/90 to-white p-2.5 sm:p-3 dark:border-sky-900/35 dark:from-sky-950/20 dark:to-neutral-950">
                               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-600 dark:text-sky-400">
                                 Outcome
                               </p>
-                              <p className="mt-2 text-sm font-semibold leading-snug text-neutral-900 dark:text-white">{currentLane.outcome}</p>
+                              <p className="mt-1.5 text-[12px] font-semibold leading-snug text-neutral-900 sm:text-[13px] dark:text-white">
+                                {currentLane.outcome}
+                              </p>
                             </div>
                           </div>
 
-                          <div>
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
-                              Related previews
-                            </p>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                              {currentLane.offeringRefs.map((ref) => (
-                                <Link
-                                  key={ref.slug}
-                                  href={`/offerings/${ref.slug}`}
-                                  title={ref.context}
-                                  className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#101c37] shadow-sm transition hover:border-sky-300 hover:bg-sky-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-sky-200 dark:hover:border-sky-600 dark:hover:bg-sky-950/40"
-                                >
-                                  {OFFERINGS[ref.slug].shortLabel}
-                                  <span className="text-neutral-400 dark:text-neutral-500" aria-hidden>
-                                    →
-                                  </span>
-                                </Link>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div>
-                            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
-                              Examples
-                            </p>
-                            <ul className="space-y-1.5">
-                              {currentLane.plays.map((play) => (
-                                <li key={play} className="flex gap-2 text-sm leading-snug text-neutral-700 dark:text-neutral-300">
-                                  <span className="mt-2 inline-block size-1 shrink-0 rounded-full bg-sky-400" aria-hidden />
-                                  <span>{play}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <div className="flex flex-wrap gap-1.5 border-t border-neutral-100 pt-4 dark:border-neutral-800">
+                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            {currentLane.offeringRefs.map((ref) => (
+                              <Link
+                                key={ref.slug}
+                                href={`/offerings/${ref.slug}`}
+                                title={ref.context}
+                                className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#101c37] shadow-sm transition hover:border-sky-300 hover:bg-sky-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-sky-200 dark:hover:border-sky-600 dark:hover:bg-sky-950/40"
+                              >
+                                {OFFERINGS[ref.slug].shortLabel}
+                                <span className="text-neutral-400" aria-hidden>
+                                  →
+                                </span>
+                              </Link>
+                            ))}
                             {currentLane.connections.map((connection) => (
                               <span
                                 key={connection}
-                                className="rounded-md bg-neutral-100 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-neutral-600 dark:bg-neutral-800/80 dark:text-neutral-400"
+                                className="rounded-md bg-neutral-100 px-2 py-0.5 text-[9px] font-medium uppercase tracking-wide text-neutral-500 dark:bg-neutral-800/80 dark:text-neutral-400"
                               >
                                 {connection}
                               </span>
@@ -537,38 +549,6 @@ export function VisualShowcase() {
                           </div>
                         </div>
                       </div>
-
-                      <details className="group border-t border-white/10 bg-[#101c37] px-5 py-4 md:px-8">
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-left text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-200/90 outline-none marker:content-none [&::-webkit-details-marker]:hidden">
-                          <span>How stays consistent across builds · optional sketch</span>
-                          <span className="text-sky-300/70 transition group-open:rotate-180">▼</span>
-                        </summary>
-                        <div className="mt-4 overflow-x-auto">
-                          <div className="mb-4 flex min-w-[260px] flex-wrap items-center justify-center gap-x-1 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-sky-100/90 md:justify-start md:gap-x-2">
-                            {(['Intake', 'Sanitize', 'Rules', 'Your approval', 'Your systems'] as const).map((step, i, arr) => (
-                              <span key={step} className="flex flex-wrap items-center gap-x-2">
-                                <span className="whitespace-nowrap rounded-lg border border-white/15 bg-white/10 px-2.5 py-1">{step}</span>
-                                {i < arr.length - 1 ? <span aria-hidden className="text-white/35">→</span> : null}
-                              </span>
-                            ))}
-                          </div>
-                          <p className="mb-3 max-w-prose text-xs leading-relaxed text-sky-100/65">
-                            The buyer-facing product changes—but receipts, approvals, and handoffs stay disciplined. Compare
-                            the four builds on{' '}
-                            <Link href="/offerings" className="font-semibold text-white underline underline-offset-2 hover:text-sky-200">
-                              Offerings
-                            </Link>
-                            .
-                          </p>
-                          <pre className="overflow-x-auto rounded-xl border border-white/15 bg-black/25 p-3 font-mono text-[10px] leading-relaxed text-sky-50/95" tabIndex={0}>
-                            {`handle(signal, surface):
-  scrub(signal)
-  route = playbook.for(surface, YOU)
-  if !route.allows(signal): return HOLD
-  dispatch(route.hooks); return receipt(signal.id)`}
-                          </pre>
-                        </div>
-                      </details>
                     </div>
                   </motion.div>
                 </AnimatePresence>

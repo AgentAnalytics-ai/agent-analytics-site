@@ -5,23 +5,27 @@
 export const MOTION_EASE = [0.22, 1, 0.36, 1] as const;
 
 export const motionDurations = {
-  reveal: 0.52,
-  item: 0.44,
-  micro: 0.3,
+  /** Page / hero stage — readable, not sluggish */
+  reveal: 0.42,
+  item: 0.4,
+  micro: 0.28,
 } as const;
 
-/** Slight early trigger + bottom bias = reads continuous after hero zoom */
+/**
+ * Panel-stage reveal: fires as the section settles into the middle of the
+ * viewport (pairs with document scroll-snap), not at the first pixel in.
+ */
 export const motionViewport = {
   once: true,
-  amount: 0.3,
-  margin: '0px 0px -56px 0px',
+  amount: 0.45,
+  margin: '0px 0px -12% 0px',
 } as const;
 
 export type FadeUpOptions = { delay?: number; y?: number; duration?: number };
 
-/** Standard section / block entrance */
+/** Standard section / block entrance — soft rise as the panel settles. */
 export function fadeUpReveal(options: FadeUpOptions = {}) {
-  const { delay = 0, y = 20, duration = motionDurations.reveal } = options;
+  const { delay = 0, y = 16, duration = motionDurations.reveal } = options;
   return {
     initial: { opacity: 0, y },
     whileInView: { opacity: 1, y: 0 },
@@ -35,8 +39,8 @@ export function fadeUpReveal(options: FadeUpOptions = {}) {
 }
 
 /** Grid / list stagger */
-export function fadeUpStagger(index: number, baseDelay = 0, stagger = 0.085) {
-  return fadeUpReveal({ delay: baseDelay + index * stagger, y: 18 });
+export function fadeUpStagger(index: number, baseDelay = 0, stagger = 0.06) {
+  return fadeUpReveal({ delay: baseDelay + index * stagger, y: 10 });
 }
 
 export const collapseTransition = {
@@ -58,8 +62,8 @@ export function motionStaggerContainer(opts?: {
   staggerChildren?: number;
   delayChildren?: number;
 }) {
-  const staggerChildren = opts?.staggerChildren ?? 0.1;
-  const delayChildren = opts?.delayChildren ?? 0.2;
+  const staggerChildren = opts?.staggerChildren ?? 0.06;
+  const delayChildren = opts?.delayChildren ?? 0.04;
   return {
     hidden: { opacity: 0 },
     visible: {
@@ -69,16 +73,16 @@ export function motionStaggerContainer(opts?: {
   };
 }
 
-/** Child variant paired with `motionStaggerContainer` */
+/** Child variant paired with `motionStaggerContainer` — calm, not theatrical. */
 export function motionStaggerItem(opts?: { y?: number }) {
-  const y = opts?.y ?? 24;
+  const y = opts?.y ?? 10;
   return {
     hidden: { opacity: 0, y },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        duration: motionDurations.reveal,
+        duration: motionDurations.item,
         ease: MOTION_EASE,
       },
     },

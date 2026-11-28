@@ -2,168 +2,193 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { Section } from '../ui/Section';
-import { Check } from 'lucide-react';
 import Button from '../ui/Button';
+import { AmbientField } from '../ui/AmbientField';
+import { BrandKitIcon } from '../ui/BrandKitIcon';
+import { fadeUpReveal, fadeUpStagger } from '@/lib/motion';
 import { CALENDLY_LINKS } from '@/lib/constants';
 import { useCalendly } from '@/hooks/useCalendly';
+import { openBuildCreditModal } from '@/lib/buildCredit';
+import {
+  BRAND_KIT_ADDON,
+  PRICING_TIERS,
+  WEBSITE_LAUNCH,
+  type PricingTier,
+} from '@/data/pricing';
 
+function cardClass(tier: PricingTier) {
+  // Sibling fade: hover one → others recede; active stays full strength.
+  const base =
+    'relative flex flex-col rounded-2xl p-5 sm:p-6 transition-[transform,box-shadow,border-color,background-color,opacity] duration-300 ease-out will-change-transform ' +
+    'group-hover/pricing:opacity-[0.38] group-hover/pricing:scale-[0.985] ' +
+    'hover:z-10 hover:!opacity-100 hover:!scale-100 hover:-translate-y-1';
+
+  if (tier.accent === 'navy') {
+    return `${base} border-2 border-[#101c37] bg-gradient-to-b from-slate-50 to-white shadow-lg shadow-[#101c37]/12 hover:border-[#101c37] hover:shadow-2xl hover:shadow-[#101c37]/25 dark:border-sky-500/50 dark:from-slate-950 dark:to-neutral-950 dark:hover:border-sky-400`;
+  }
+  if (tier.accent === 'sky') {
+    return `${base} border-2 border-sky-500 bg-gradient-to-b from-sky-50 to-white shadow-lg shadow-sky-500/15 hover:border-sky-600 hover:shadow-2xl hover:shadow-sky-500/35 dark:border-sky-400 dark:from-sky-950/50 dark:to-neutral-950 dark:hover:border-sky-300`;
+  }
+  return `${base} border border-sky-200/80 bg-white shadow-sm shadow-sky-900/5 hover:border-sky-400 hover:bg-sky-50/40 hover:shadow-xl hover:shadow-sky-500/20 dark:border-neutral-700 dark:bg-neutral-950 dark:hover:border-sky-500/50 dark:hover:bg-neutral-900`;
+}
+
+/** Hosting-first ladder; brand-colored cards. */
 export function PricingSection() {
   const { openCalendly } = useCalendly();
 
-  const tiers = [
-    {
-      name: 'Starter',
-      price: '$15,000',
-      description: 'AI added to one workflow',
-      for: 'Small businesses with one workflow that needs automation.',
-      features: [
-        'One custom AI-powered application',
-        'Connects to up to 3 of your existing tools',
-        'Handles one specific business process',
-        'Payment integration (money flows to your account)',
-        'AI that understands context and learns your patterns',
-        '3 months of support and updates',
-      ],
-      why: 'This is like hiring a developer for 2 months, but you get a complete solution that keeps working.',
-      cta: 'Start with Starter',
-    },
-    {
-      name: 'Growth',
-      price: '$45,000',
-      description: 'AI across multiple workflows',
-      for: 'Growing businesses that need AI across multiple workflows.',
-      features: [
-        'Custom AI application that handles multiple processes',
-        'Connects to up to 10 of your existing tools',
-        'Handles 3-5 different workflows',
-        'Payment integration with automated processing',
-        'AI that makes decisions based on your business logic',
-        '6 months of support and updates',
-        'Training for your team',
-      ],
-      why: 'This replaces multiple tools and several hours of manual work per week. It pays for itself in saved time.',
-      cta: 'Choose Growth',
-      popular: true,
-    },
-    {
-      name: 'Platform',
-      price: '$120,000',
-      description: 'AI becomes part of your product',
-      for: 'Companies that want AI to become part of their product or operations.',
-      features: [
-        'Complete AI-powered platform built for your business',
-        'Unlimited tool connections',
-        'Handles your entire workflow',
-        'Payment processing that scales with your business',
-        'Advanced AI that thinks ahead and adapts automatically',
-        '12 months of support and updates',
-        'Ongoing optimization and new features',
-        'Your team trained to maintain it',
-      ],
-      why: 'This is closer to hiring a small AI team than buying software. You get a system that grows with you.',
-      cta: 'Build Platform',
-    },
-  ];
-
-  const handleCalendlyClick = () => {
-    openCalendly(CALENDLY_LINKS.talkStrategy);
-  };
-
   return (
-    <Section spacing="xl" background="white">
-      <Container>
-        <div className="max-w-6xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-neutral-900 dark:text-white mb-6 tracking-tight">
-              Pricing
-            </h2>
-            <p className="text-xl text-neutral-600 dark:text-neutral-400 max-w-3xl mx-auto">
-              Extremely clear. No hourly rates. No "contact us." No hidden fees. Each tier must feel obvious.
-            </p>
-          </motion.div>
+    <Section fit="viewport" background="white" id="pricing" className="relative overflow-hidden">
+      <AmbientField mood="sky" />
+      <Container className="relative z-10">
+        <motion.div {...fadeUpReveal()} className="mx-auto mb-6 max-w-2xl text-center lg:mb-7">
+          <p className="mb-2 font-display text-xs font-semibold uppercase tracking-[0.2em] text-sky-600 dark:text-sky-400">
+            Pricing
+          </p>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-3xl lg:text-4xl">
+            Build + hosting
+          </h2>
+          <p className="mt-2.5 text-sm text-neutral-600 dark:text-neutral-400 sm:text-base">
+            One-time build. Hosting from {WEBSITE_LAUNCH.hostDisplay}.
+          </p>
+        </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {tiers.map((tier, index) => (
+        <div className="group/pricing mx-auto grid max-w-6xl gap-4 md:grid-cols-3 md:gap-5">
+          {PRICING_TIERS.map((tier, index) => {
+            const navy = tier.accent === 'navy';
+            return (
               <motion.div
-                key={tier.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className={`relative rounded-2xl p-8 border-2 transition-all duration-300 ${
-                  tier.popular
-                    ? 'border-blue-600 dark:border-blue-500 bg-gradient-to-br from-blue-50 to-sky-50 dark:from-blue-950/30 dark:to-sky-950/30 shadow-2xl scale-105'
-                    : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/50 shadow-lg hover:shadow-xl'
-                }`}
+                key={tier.id}
+                {...fadeUpStagger(index, 0.05, 0.08)}
+                className={cardClass(tier)}
               >
-                {tier.popular && (
-                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-gradient-to-r from-sky-500 to-blue-600 text-white px-4 py-1 rounded-full text-sm font-semibold">
-                      Most Popular
-                    </span>
-                  </div>
-                )}
+                <p
+                  className={`mb-3 text-center text-[11px] font-semibold uppercase tracking-wider ${
+                    navy
+                      ? 'text-[#101c37]/70 dark:text-sky-300/80'
+                      : tier.popular
+                        ? 'text-sky-600 dark:text-sky-400'
+                        : 'text-neutral-400 dark:text-neutral-500'
+                  }`}
+                >
+                  {tier.popular ? 'Option 2 · Popular' : `Option ${index + 1}`}
+                </p>
 
-                <div className="text-center mb-8">
-                  <h3 className="text-2xl font-bold text-neutral-900 dark:text-white mb-2 tracking-tight">
-                    {tier.name}
-                  </h3>
-                  <div className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
-                    {tier.description}
-                  </div>
-                  <div className="text-4xl font-bold text-neutral-900 dark:text-white mb-2">
-                    {tier.price}
-                  </div>
-                </div>
+                <h3 className="text-center font-display text-2xl font-bold text-neutral-900 dark:text-white">
+                  {tier.name}
+                </h3>
+                <p className="mt-2 text-center text-sm leading-snug text-neutral-600 dark:text-neutral-400">
+                  {tier.youGetLine}
+                </p>
 
-                <div className="mb-6">
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
-                    <strong className="text-neutral-900 dark:text-white">Who it's for:</strong> {tier.for}
+                <div className="mt-5 text-center">
+                  <p className="font-display text-3xl font-bold tabular-nums text-neutral-900 dark:text-white">
+                    {tier.hostPrice}
+                  </p>
+                  <p
+                    className={`mt-0.5 text-xs font-semibold uppercase tracking-wider ${
+                      navy
+                        ? 'text-[#101c37]/65 dark:text-sky-300/70'
+                        : tier.popular
+                          ? 'text-sky-600 dark:text-sky-400'
+                          : 'text-neutral-500 dark:text-neutral-400'
+                    }`}
+                  >
+                    hosting
+                  </p>
+                  <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
+                    {tier.buildPrice} one-time to build
                   </p>
                 </div>
 
-                <div className="mb-8">
-                  <p className="text-sm font-semibold text-neutral-900 dark:text-white mb-3">
-                    What you get:
-                  </p>
-                  <ul className="space-y-3">
-                    {tier.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-start gap-3">
-                        <Check className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-                        <span className="text-sm text-neutral-600 dark:text-neutral-400">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mb-8 p-4 bg-neutral-50 dark:bg-neutral-900/50 rounded-lg">
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                    <strong className="text-neutral-900 dark:text-white">Why the price makes sense:</strong> {tier.why}
-                  </p>
-                </div>
+                <ul className="mt-4 flex-1 space-y-2">
+                  {tier.bullets.map((line) => (
+                    <li
+                      key={line}
+                      className="flex items-center gap-2 whitespace-nowrap text-[13px] text-neutral-700 dark:text-neutral-300"
+                    >
+                      <Check
+                        className={`mt-0.5 size-3.5 shrink-0 ${
+                          navy
+                            ? 'text-[#101c37] dark:text-sky-300'
+                            : 'text-sky-600 dark:text-sky-400'
+                        }`}
+                        strokeWidth={2.5}
+                        aria-hidden
+                      />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
 
                 <Button
-                  variant={tier.popular ? 'cta' : 'outline'}
-                  size="lg"
-                  onClick={handleCalendlyClick}
-                  className="w-full"
+                  variant={navy ? 'primary' : tier.popular ? 'cta' : 'outline'}
+                  size="md"
+                  className={
+                    navy
+                      ? 'mt-5 w-full border-0 bg-[#101c37] text-white hover:bg-[#162447]'
+                      : 'mt-5 w-full'
+                  }
+                  onClick={() => openCalendly(CALENDLY_LINKS[tier.calendly])}
                 >
                   {tier.cta}
                 </Button>
               </motion.div>
-            ))}
-          </div>
+            );
+          })}
         </div>
+
+        {/* Optional brand kit — secondary to tiers, never a fourth package card */}
+        <motion.div
+          {...fadeUpReveal({ delay: 0.08 })}
+          className="mx-auto mt-5 max-w-3xl rounded-xl border border-neutral-200 bg-neutral-50/80 px-4 py-3.5 sm:px-5"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <BrandKitIcon name="bullets" size="md" className="shrink-0 rounded-lg shadow-sm" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                  {BRAND_KIT_ADDON.eyebrow}
+                </p>
+                <h3 className="font-display text-base font-bold text-neutral-900">
+                  {BRAND_KIT_ADDON.name}
+                </h3>
+                <p className="font-display text-base font-bold tabular-nums text-neutral-900">
+                  {BRAND_KIT_ADDON.priceDisplay}
+                </p>
+              </div>
+              <p className="mt-0.5 text-[13px] text-neutral-600">
+                {BRAND_KIT_ADDON.lead}{' '}
+                <button
+                  type="button"
+                  onClick={() => openCalendly(CALENDLY_LINKS[BRAND_KIT_ADDON.calendly])}
+                  className="font-semibold text-sky-700 hover:underline"
+                >
+                  {BRAND_KIT_ADDON.cta} →
+                </button>
+              </p>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          {...fadeUpReveal({ delay: 0.12 })}
+          className="mx-auto mt-3 max-w-2xl rounded-xl border border-sky-200/80 bg-sky-50/70 px-4 py-3 text-center"
+        >
+          <p className="text-sm font-semibold text-neutral-900">
+            {WEBSITE_LAUNCH.creditLabel} · {WEBSITE_LAUNCH.formCreditDisplay}{' '}
+            <button
+              type="button"
+              onClick={() => openBuildCreditModal()}
+              className="font-semibold text-sky-700 hover:underline"
+            >
+              Save yours →
+            </button>
+          </p>
+        </motion.div>
       </Container>
     </Section>
   );
 }
-

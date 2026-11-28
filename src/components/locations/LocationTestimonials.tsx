@@ -12,6 +12,8 @@ interface LocationTestimonialsProps {
 export default function LocationTestimonials({
   city,
 }: LocationTestimonialsProps) {
+  if (!city.testimonials.length) return null;
+
   const containerVariants = motionStaggerContainer({
     staggerChildren: 0.2,
     delayChildren: 0.1,

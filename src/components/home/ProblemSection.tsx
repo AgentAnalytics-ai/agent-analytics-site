@@ -138,7 +138,7 @@ function BreakMark({ lit }: { lit: boolean }) {
 function ApartPanel() {
   const rootRef = useRef<HTMLDivElement>(null);
   const deciderRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const teamRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const teamRefs = useRef<(HTMLElement | null)[]>([]);
   const platformRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [lines, setLines] = useState<DiagramLine[]>([]);
   const [hoverPanel, setHoverPanel] = useState(false);

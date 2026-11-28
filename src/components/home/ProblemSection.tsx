@@ -11,10 +11,10 @@ import type { OfferingKitId } from '@/data/offeringKit';
 import { clsx } from 'clsx';
 
 /**
- * Leaders touch only what they own — not every system.
- * Board: brand + books (not Products / Pricing).
- * Pricing: list + deal price (Products + CRM) — Quotes stay inside CRM.
- * Culture: employer brand on the site.
+ * Leaders point down into platforms.
+ * Sales also points up to leaders it works with (C-suite, Product, Pricing)
+ * and across to Website / CRM / Pipeline / Products.
+ * Other teams stay single-home — keeps the diagram readable.
  */
 const DECIDERS: {
   name: string;
@@ -28,18 +28,38 @@ const DECIDERS: {
   { name: 'Pricing', short: 'Pr', targets: [1, 3] }, // CRM, Products
 ];
 
+/** Decider indices Sales reports into / negotiates with */
+const SALES_LEADERS = [1, 2, 4]; // C-suite, Product, Pricing
+
 const LANES: {
   team: string;
   short: string;
   tool: string;
   kit: OfferingKitId;
+  /** Platforms this team touches (home column = lane index) */
+  reach: number[];
 }[] = [
-  { team: 'Marketing', short: 'M', tool: 'Website', kit: 'website' },
-  { team: 'Sales', short: 'S', tool: 'CRM', kit: 'connect' },
-  { team: 'Ops', short: 'O', tool: 'Pipeline', kit: 'funnel' },
-  { team: 'Catalog', short: 'Cat', tool: 'Products', kit: 'bullets' },
-  { team: 'Finance', short: 'F', tool: 'Books', kit: 'check' },
+  { team: 'Marketing', short: 'M', tool: 'Website', kit: 'website', reach: [0] },
+  {
+    team: 'Sales',
+    short: 'S',
+    tool: 'CRM',
+    kit: 'connect',
+    reach: [0, 1, 2, 3], // Website, CRM, Pipeline, Products
+  },
+  { team: 'Ops', short: 'O', tool: 'Pipeline', kit: 'funnel', reach: [2] },
+  { team: 'Catalog', short: 'Cat', tool: 'Products', kit: 'bullets', reach: [3] },
+  { team: 'Finance', short: 'F', tool: 'Books', kit: 'check', reach: [4] },
 ];
+
+type DiagramLine = {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  key: string;
+  kind: 'decider' | 'team' | 'up';
+};
 
 function Circle({
   short,
@@ -118,10 +138,9 @@ function BreakMark({ lit }: { lit: boolean }) {
 function ApartPanel() {
   const rootRef = useRef<HTMLDivElement>(null);
   const deciderRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const teamRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const platformRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [lines, setLines] = useState<{ x1: number; y1: number; x2: number; y2: number; key: string }[]>(
-    [],
-  );
+  const [lines, setLines] = useState<DiagramLine[]>([]);
   const [hoverPanel, setHoverPanel] = useState(false);
   const [hotLane, setHotLane] = useState<number | null>(null);
   const [hotDecider, setHotDecider] = useState<number | null>(null);
@@ -132,23 +151,74 @@ function ApartPanel() {
     const root = rootRef.current;
     if (!root) return;
     const rr = root.getBoundingClientRect();
-    const next: typeof lines = [];
+    const next: DiagramLine[] = [];
+
+    const centerBottom = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - rr.left, y: r.bottom - rr.top };
+    };
+    const centerTop = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - rr.left, y: r.top - rr.top };
+    };
 
     DECIDERS.forEach((d, di) => {
       const fromEl = deciderRefs.current[di];
       if (!fromEl) return;
-      const fr = fromEl.getBoundingClientRect();
-      const x1 = fr.left + fr.width / 2 - rr.left;
-      const y1 = fr.bottom - rr.top;
-
+      const from = centerBottom(fromEl);
       d.targets.forEach((ti) => {
         const toEl = platformRefs.current[ti];
         if (!toEl) return;
-        const tr = toEl.getBoundingClientRect();
-        const x2 = tr.left + tr.width / 2 - rr.left;
-        const y2 = tr.top - rr.top;
-        next.push({ x1, y1, x2, y2, key: `${di}-${ti}` });
+        const to = centerTop(toEl);
+        next.push({
+          x1: from.x,
+          y1: from.y,
+          x2: to.x,
+          y2: to.y,
+          key: `d${di}-${ti}`,
+          kind: 'decider',
+        });
       });
+    });
+
+    LANES.forEach((lane, li) => {
+      const fromEl = teamRefs.current[li];
+      if (!fromEl) return;
+      const from = centerBottom(fromEl);
+
+      // Cross-platform reaches (skip home — vertical drop covers it)
+      lane.reach.forEach((ti) => {
+        if (ti === li) return;
+        const toEl = platformRefs.current[ti];
+        if (!toEl) return;
+        const to = centerTop(toEl);
+        next.push({
+          x1: from.x,
+          y1: from.y,
+          x2: to.x,
+          y2: to.y,
+          key: `t${li}-${ti}`,
+          kind: 'team',
+        });
+      });
+
+      // Sales → leaders at the top
+      if (lane.team === 'Sales') {
+        const fromTop = centerTop(fromEl);
+        SALES_LEADERS.forEach((di) => {
+          const toEl = deciderRefs.current[di];
+          if (!toEl) return;
+          const to = centerBottom(toEl);
+          next.push({
+            x1: fromTop.x,
+            y1: fromTop.y,
+            x2: to.x,
+            y2: to.y,
+            key: `u${li}-${di}`,
+            kind: 'up',
+          });
+        });
+      }
     });
 
     setLines(next);
@@ -168,19 +238,57 @@ function ApartPanel() {
   }, [measure]);
 
   useLayoutEffect(() => {
-    // Re-measure after hover layout shifts
     const id = requestAnimationFrame(measure);
     return () => cancelAnimationFrame(id);
   }, [measure, hoverPanel, hotLane, hotDecider]);
 
-  const lineVisible = (di: number, ti: number) => {
-    if (hotDecider !== null) return hotDecider === di;
-    if (hotLane !== null) return DECIDERS[di].targets.includes(hotLane) && hotLane === ti;
+  const lineVisible = (l: DiagramLine) => {
+    const fromId = Number(l.key.slice(1).split('-')[0]);
+    const toId = Number(l.key.split('-')[1]);
+    if (hotDecider !== null) {
+      if (l.kind === 'decider') return fromId === hotDecider;
+      if (l.kind === 'up') return toId === hotDecider;
+      return false;
+    }
+    if (hotLane !== null) {
+      if (l.kind === 'team' || l.kind === 'up') return fromId === hotLane;
+      return DECIDERS[fromId].targets.includes(hotLane) && toId === hotLane;
+    }
     return showSilos;
   };
 
-  const lineEmphasis = (di: number, ti: number) =>
-    hotDecider === di || (hotLane !== null && hotLane === ti && DECIDERS[di].targets.includes(hotLane));
+  const lineEmphasis = (l: DiagramLine) => {
+    const fromId = Number(l.key.slice(1).split('-')[0]);
+    const toId = Number(l.key.split('-')[1]);
+    if (hotDecider !== null) {
+      return (
+        (l.kind === 'decider' && fromId === hotDecider) ||
+        (l.kind === 'up' && toId === hotDecider)
+      );
+    }
+    if (hotLane !== null) {
+      return (l.kind === 'team' || l.kind === 'up') && fromId === hotLane;
+    }
+    return false;
+  };
+
+  const platformLit = (index: number) => {
+    if (!showSilos) return false;
+    if (hotLane === null && hotDecider === null) return true;
+    if (hotLane !== null) return LANES[hotLane].reach.includes(index) || hotLane === index;
+    if (hotDecider !== null) return DECIDERS[hotDecider].targets.includes(index);
+    return false;
+  };
+
+  const leaderLit = (di: number) => {
+    if (!showSilos) return false;
+    if (hotDecider === di) return true;
+    if (hotLane !== null && LANES[hotLane].team === 'Sales') {
+      return SALES_LEADERS.includes(di);
+    }
+    if (hotLane !== null) return DECIDERS[di].targets.includes(hotLane);
+    return hotLane === null && hotDecider === null;
+  };
 
   return (
     <div
@@ -214,14 +322,11 @@ function ApartPanel() {
         </span>
       </div>
 
-      {/* Measured dotted leaders → platform circles */}
       <svg className="pointer-events-none absolute inset-0 z-0 h-full w-full" aria-hidden>
         {lines.map((l) => {
-          const [di, ti] = l.key.split('-').map(Number);
-          const vis = lineVisible(di, ti);
-          const emph = lineEmphasis(di, ti);
-          const show = !showSilos || vis;
-          if (!show) return null;
+          const vis = lineVisible(l);
+          const emph = lineEmphasis(l);
+          if (showSilos && !vis) return null;
           return (
             <line
               key={l.key}
@@ -233,7 +338,7 @@ function ApartPanel() {
               strokeWidth={emph ? 1.75 : showSilos ? 1.25 : 1}
               strokeDasharray={emph ? '4 3' : '3 3'}
               strokeLinecap="round"
-              opacity={showSilos ? 1 : 0.55}
+              opacity={showSilos ? 1 : l.kind === 'up' ? 0.4 : l.kind === 'team' ? 0.45 : 0.55}
             />
           );
         })}
@@ -241,12 +346,8 @@ function ApartPanel() {
 
       <div className="relative z-[1] mb-3 flex flex-wrap justify-center gap-3 sm:mb-4 sm:gap-4">
         {DECIDERS.map((d, di) => {
-          const active =
-            hotDecider === di ||
-            (hotLane !== null && d.targets.includes(hotLane));
-          const dimmed =
-            (hotDecider !== null && hotDecider !== di) ||
-            (hotLane !== null && !d.targets.includes(hotLane));
+          const active = leaderLit(di);
+          const dimmed = showSilos && !leaderLit(di);
 
           return (
             <button
@@ -262,13 +363,7 @@ function ApartPanel() {
               onBlur={() => setHotDecider(null)}
               aria-label={`${d.name} → ${d.targets.map((t) => LANES[t].tool).join(', ')}`}
             >
-              <Circle
-                short={d.short}
-                name={d.name}
-                rose
-                active={active || (showSilos && hotLane === null && hotDecider === null)}
-                dimmed={dimmed}
-              />
+              <Circle short={d.short} name={d.name} rose active={active} dimmed={dimmed} />
             </button>
           );
         })}
@@ -278,19 +373,20 @@ function ApartPanel() {
         {LANES.map((lane, index) => {
           const fromDecider =
             hotDecider !== null && DECIDERS[hotDecider].targets.includes(index);
+          const fromTeamReach =
+            hotLane !== null && LANES[hotLane].reach.includes(index);
           const active =
             showSilos &&
             (hotLane === null && hotDecider === null
               ? true
-              : hotLane === index || fromDecider);
-          const dimmed =
-            showSilos &&
-            ((hotLane !== null && hotLane !== index) ||
-              (hotDecider !== null && !fromDecider));
+              : hotLane === index || fromDecider || fromTeamReach);
+          const dimmed = showSilos && !platformLit(index) && hotLane !== index;
           const breakLit =
             showSilos &&
             hotDecider === null &&
-            (hotLane === null || hotLane === index || hotLane === index + 1);
+            (hotLane === null ||
+              LANES[hotLane].reach.includes(index) ||
+              LANES[hotLane].reach.includes(index + 1));
 
           return (
             <React.Fragment key={lane.tool}>
@@ -302,32 +398,44 @@ function ApartPanel() {
                 onFocus={() => setHotLane(index)}
                 onMouseLeave={() => setHotLane(null)}
                 onBlur={() => setHotLane(null)}
-                aria-label={`${lane.team} to ${lane.tool} — not connected to the others`}
+                aria-label={
+                  lane.team === 'Sales'
+                    ? 'Sales → C-suite, Product, Pricing · Website, CRM, Pipeline, Products'
+                    : `${lane.team} → ${lane.reach.map((t) => LANES[t].tool).join(', ')}`
+                }
               >
-                <Circle
-                  short={lane.short}
-                  name={lane.team}
-                  rose
-                  active={active && (hotLane === index || fromDecider)}
-                  dimmed={dimmed}
-                />
+                <div
+                  ref={(el) => {
+                    teamRefs.current[index] = el;
+                  }}
+                >
+                  <Circle
+                    short={lane.short}
+                    name={lane.team}
+                    rose
+                    active={active && (hotLane === index || fromDecider)}
+                    dimmed={dimmed && hotLane !== index}
+                  />
+                </div>
                 <div
                   className={clsx(
                     'my-1 flex h-5 flex-col items-center justify-center transition duration-200 sm:h-6',
-                    dimmed && 'opacity-30',
+                    dimmed && hotLane !== index && 'opacity-30',
                   )}
                   aria-hidden
                 >
                   <div
                     className={clsx(
                       'h-full w-px border-l border-dashed transition duration-200',
-                      active ? 'border-rose-400 border-l-2' : 'border-rose-200',
+                      active || hotLane === index
+                        ? 'border-l-2 border-rose-400'
+                        : 'border-rose-200',
                     )}
                   />
                   <span
                     className={clsx(
                       'mt-[-1px] text-[8px] leading-none',
-                      active ? 'text-rose-500' : 'text-rose-300',
+                      active || hotLane === index ? 'text-rose-500' : 'text-rose-300',
                     )}
                   >
                     ▼
@@ -340,7 +448,7 @@ function ApartPanel() {
                   className={clsx(
                     'flex w-full flex-col items-center rounded-xl border px-1 py-2 text-center transition duration-200 sm:py-2.5',
                     dimmed && 'opacity-30',
-                    active
+                    platformLit(index)
                       ? 'border-rose-300 bg-white shadow-sm ring-1 ring-rose-200'
                       : 'border-rose-100 bg-white/80',
                   )}
@@ -350,13 +458,13 @@ function ApartPanel() {
                     size="sm"
                     className={clsx(
                       'rounded-md transition duration-200',
-                      active ? 'opacity-80 grayscale-0' : 'opacity-45 grayscale',
+                      platformLit(index) ? 'opacity-80 grayscale-0' : 'opacity-45 grayscale',
                     )}
                   />
                   <p
                     className={clsx(
                       'mt-1 font-display text-[9px] font-bold sm:text-[11px]',
-                      active ? 'text-rose-950' : 'text-slate-700',
+                      platformLit(index) ? 'text-rose-950' : 'text-slate-700',
                     )}
                   >
                     {lane.tool}

@@ -51,7 +51,7 @@ export function Logo({
     lg: 'h-12',
     xl: 'h-14',
     /** Image height only — navbar plate is sized separately below */
-    navbar: 'h-7 md:h-8',
+    navbar: 'h-8 md:h-9',
     footer: 'h-11',
     blog: 'h-8',
     watermark: 'h-40',
@@ -69,8 +69,8 @@ export function Logo({
         alt="Agent Analytics"
         width={isSymbol ? 64 : 160}
         height={isSymbol ? 64 : 48}
-        className="h-8 w-auto object-contain object-left md:h-9"
-        sizes="180px"
+        className="h-9 w-auto object-contain object-left md:h-10"
+        sizes="200px"
         priority
       />
     );
@@ -78,14 +78,16 @@ export function Logo({
     const plate = withDarkBackground ? (
       <span
         className={clsx(
-          'inline-flex h-11 shrink-0 items-center rounded-xl bg-[#101c37] px-2.5 shadow-sm ring-1 ring-white/10 md:h-12 md:px-3',
+          'inline-flex h-12 shrink-0 items-center rounded-xl bg-[#101c37] px-3 shadow-sm ring-1 ring-white/10 md:h-[3.25rem] md:px-3.5',
           className,
         )}
       >
         {mark}
       </span>
     ) : (
-      <span className={clsx('inline-flex h-11 shrink-0 items-center md:h-12', className)}>{mark}</span>
+      <span className={clsx('inline-flex h-12 shrink-0 items-center md:h-[3.25rem]', className)}>
+        {mark}
+      </span>
     );
 
     if (!showLink) return plate;

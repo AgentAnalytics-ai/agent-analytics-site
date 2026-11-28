@@ -76,8 +76,11 @@ export const metadata: Metadata = {
     images: ['/images/aa-logo-full.png'],
   },
   icons: {
-    icon: [{ url: '/favicon.ico' }, { url: '/icon.png', type: 'image/png' }],
-    apple: [{ url: '/apple-icon.png' }],
+    icon: [
+      { url: '/favicon.ico?v=3' },
+      { url: '/icon.png?v=3', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-icon.png?v=3' }],
   },
   robots: {
     index: true,

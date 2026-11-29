@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import './globals.css';
 import { Navigation } from '@/components/layout/Navigation';
 import { Footer } from '@/components/layout/Footer';
@@ -13,7 +13,8 @@ const inter = Inter({
   variable: '--font-inter',
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+// Reuse Inter for display until Turbopack's Google font resolver is stable on Vercel.
+const displayFace = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-display',
@@ -109,7 +110,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${displayFace.variable}`} suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light" />
         <OrganizationJsonLd />
